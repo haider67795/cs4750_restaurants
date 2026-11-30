@@ -1,10 +1,10 @@
 # Curbside vendor directory
 
-A Flask app for browsing the CS4750 `restaurants` database. The directory shows public listings, including marked demo vendors, and hides inactive listings.
+A Flask app for browsing the CS4750 `restaurants` database. Select a vendor to view its menu, hours, scheduled stops, and community reviews. The app shows public listings, including marked demo vendors, and hides inactive listings.
 
 ## Set up a database account
 
-Use the existing `curbside_app` account on `cs4750restaurants:us-east4:cs4750-restaurants-v2`. The directory reads `Vendor`, `VendorBase`, `Location`, `Cuisine`, `VendorCuisine`, `Review`, `Photo`, and `ReviewPhoto`. The grants in [app_permissions.sql](app_permissions.sql) already cover these reads and the planned write features. Flask loads DB_USER and DB_PASSWORD from a local .env when you start it with the Flask CLI. The .env is ignored by Git.
+Use the existing `curbside_app` account on `cs4750restaurants:us-east4:cs4750-restaurants-v2`. The grants in [app_permissions.sql](app_permissions.sql) cover the directory, vendor details, and planned write features. Flask loads `DB_USER` and `DB_PASSWORD` from a local `.env` when you start it with the Flask CLI. Git ignores that file.
 
 Flask will enforce session and ownership checks when customer and vendor management routes are added. MySQL uses the shared app account for all queries.
 
@@ -26,9 +26,13 @@ export DB_USER=curbside_app
 read -rsp 'MySQL app password: ' DB_PASSWORD
 printf '\n'
 export DB_PASSWORD
-python -m flask --app app run --host=0.0.0.0 --port=8080
+DB_HOST=127.0.0.1 DB_PORT=3307 python -m flask --app app run --host=0.0.0.0 --port=8080
 ```
 
 Choose **Web Preview → Preview on port 8080** in Cloud Shell. Seeing the vendor cards confirms a successful Cloud SQL query. The directory should show 25 public vendors from the seed dataset, with three inactive listings excluded. The three demo vendors are marked on their cards.
 
-For local development, run the proxy on port 3307, install the requirements in a Python virtual environment, and set `DB_USER` and `DB_PASSWORD` in your local `.env` or shell. Run `python -m flask --app app run --port=8080` and visit `http://127.0.0.1:8080`. When deploying on Cloud Run, use a production WSGI server and set `DB_SOCKET=/cloudsql/cs4750restaurants:us-east4:cs4750-restaurants-v2` if attaching a Cloud SQL Unix socket.
+## Run locally
+
+Install the requirements in a Python virtual environment and set `DB_USER` and `DB_PASSWORD` in your local `.env` or shell. For a direct connection from an authorized network, set `DB_HOST=136.70.83.143` and `DB_PORT=3306`. The app requires TLS for direct connections. Set `DB_SSL_CA` to the path of the Cloud SQL server CA PEM to verify the certificate. For the Cloud SQL Auth Proxy, use `DB_HOST=127.0.0.1` and `DB_PORT=3307`.
+
+Run `python -m flask --app app run --port=8080` and visit `http://127.0.0.1:8080`. When deploying on Cloud Run, use a production WSGI server and set `DB_SOCKET=/cloudsql/cs4750restaurants:us-east4:cs4750-restaurants-v2` if attaching a Cloud SQL Unix socket.
