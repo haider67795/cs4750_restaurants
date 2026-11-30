@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curbside | Explore vendors</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors.css') }}">
+  <script src="{{ url_for('static', filename='vendors.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
+    </div>
+  </header>
+  <main>
+    <section class="discovery" aria-labelledby="page-title">
+      <div class="shell">
+        <h1 id="page-title">Explore vendors</h1>
+        <form class="filters" method="get" action="{{ url_for('vendor_directory') }}" aria-label="Filter vendors">
+          <label class="search">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="sr-only">Search by name, keyword, or cuisine</span>
+            <input type="search" name="q" placeholder="Search by name or cuisine" value="{{ filters.q }}" maxlength="120">
+          </label>
+          <label class="select">
+            <span class="sr-only">Cuisine</span>
+            <select name="cuisine">
+              <option value="">All cuisines</option>
+              {% for cuisine in cuisines %}<option value="{{ cuisine }}" {% if cuisine == filters.cuisine %}selected{% endif %}>{{ cuisine }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="select">
+            <span class="sr-only">Vendor type</span>
+            <select name="type">
+              <option value="">All vendor types</option>
+              {% for value, label in (types|default({})).items() %}<option value="{{ value }}" {% if value == filters.type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="select">
+            <span class="sr-only">Sort vendors</span>
+            <select name="sort">
+              <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Sort: Rating</option>
+              <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Sort: Name</option>
+              <option value="reviews" {% if filters.sort == 'reviews' %}selected{% endif %}>Sort: Reviews</option>
+            </select>
+          </label>
+          <button type="submit">Search</button>
+        </form>
+        {% if not unavailable %}
+          <div class="result-bar">
+            <span class="result-count">{{ vendors|length }} {{ 'result' if vendors|length == 1 else 'results' }}</span>
+            {% if filters.q %}<span class="filter-chip">{{ filters.q }}</span>{% endif %}
+            {% if filters.cuisine %}<span class="filter-chip">{{ filters.cuisine }}</span>{% endif %}
+            {% if filters.type in types %}<span class="filter-chip">{{ types[filters.type] }}</span>{% endif %}
+            {% if filters.q or filters.cuisine or filters.type or filters.sort != 'rating' %}<a href="{{ url_for('vendor_directory') }}">Clear filters</a>{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </section>
+    <div class="shell results">
+      {% if unavailable %}
+        <section class="message"><h2>Vendors are temporarily unavailable</h2><p>Try refreshing the page in a moment.</p></section>
+      {% elif not vendors %}
+        <section class="message"><h2>No vendors match your search</h2><p>Try a different keyword or clear the filters.</p><a href="{{ url_for('vendor_directory') }}">See all vendors</a></section>
+      {% else %}
+        <div class="grid">
+        {% for vendor in vendors %}
+          <article class="vendor">
+            <div class="vendor-photo">
+              {% if vendor.photo %}<img src="{{ vendor.photo }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+              <div class="badges"><span>{{ vendor.type_label }}</span>{% if vendor.listing_status == 'demo' %}<span>Demo</span>{% endif %}</div>
+            </div>
+            <div class="vendor-info">
+              <h2>{{ vendor.name }}</h2>
+              {% if vendor.rating %}
+                <p class="rating">
+                  <span class="stars" aria-hidden="true"><span class="stars-filled" data-stars="{{ vendor.stars }}">★★★★★</span>★★★★★</span>
+                  <span class="sr-only">Rated</span><strong>{{ vendor.rating }}</strong><span class="sr-only">out of 5</span>
+                  <span class="review-count">· {{ vendor.reviews }} {{ 'review' if vendor.reviews == 1 else 'reviews' }}</span>
+                </p>
+              {% else %}<p class="review-count">No reviews yet</p>{% endif %}
+              {% if vendor.cuisines or vendor.location %}
+                <p class="details">{{ vendor.cuisines }}{% if vendor.cuisines and vendor.location %} <span aria-hidden="true">·</span> {% endif %}{{ vendor.location }}</p>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>
