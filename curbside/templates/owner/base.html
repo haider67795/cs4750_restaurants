@@ -14,6 +14,7 @@
       <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
       <a href="{{ url_for('vendor_directory') }}">Discover</a>
       <a href="{{ url_for('owner.index') }}" {% if request.endpoint == 'owner.index' %}aria-current="page"{% endif %}>My vendors</a>
+      {% include "dev_badge.html" ignore missing %}
     </nav>
   </header>
   <main class="shell owner-main">

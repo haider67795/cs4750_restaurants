@@ -137,6 +137,12 @@ from owner import create_owner_blueprint  # vendor owner tools under /manage
 
 app.register_blueprint(create_owner_blueprint(connect_database))
 
+# Optional local testing helper (dev_login.py is not committed). Off unless CURBSIDE_DEV_LOGIN=1.
+if os.getenv("CURBSIDE_DEV_LOGIN") == "1":
+    from dev_login import dev_login
+
+    app.register_blueprint(dev_login)
+
 
 @app.get("/")
 def vendor_directory():
