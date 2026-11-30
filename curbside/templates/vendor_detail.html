@@ -1,0 +1,218 @@
+{% macro star_line(rating) -%}
+  <span class="stars" aria-hidden="true"><span class="stars-filled" data-stars="{{ rating }}">★★★★★</span>★★★★★</span>
+{%- endmacro %}
+{% macro hour_ranges(ranges) -%}
+  {% for hour in ranges %}{{ hour.opens }}–{{ hour.closes }}{% if hour.overnight %} next day{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+{%- endmacro %}
+{% macro vendor_form_tokens(token) -%}
+  <input type="hidden" name="vendor_csrf_token" value="{{ token }}">
+  {% if csrf_token is defined %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endif %}
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curbside | {{ vendor.name if vendor else 'Vendor details' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor_detail.css') }}">
+  <script src="{{ url_for('static', filename='vendor_detail.js') }}" defer></script>
+</head>
+<body>
+  <header class="detail-header">
+    <nav class="shell detail-nav" aria-label="Main navigation">
+      <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
+      <a class="discover-link" href="{{ url_for('vendor_directory') }}">Discover</a>
+      <form class="nav-search" method="get" action="{{ url_for('vendor_directory') }}" role="search">
+        <label class="search">
+          <span class="search-icon" aria-hidden="true"></span>
+          <span class="sr-only">Search vendors</span>
+          <input type="search" name="q" placeholder="Search vendors" maxlength="120">
+        </label>
+      </form>
+    </nav>
+  </header>
+  {% if not vendor %}
+    <main class="shell results">
+      <section class="message">
+        <h1>{{ 'Vendor details are temporarily unavailable' if unavailable else 'Vendor not found' }}</h1>
+        <a href="{{ url_for('vendor_directory') }}">Browse vendors</a>
+      </section>
+    </main>
+  {% else %}
+    <main class="detail-layout">
+      <article class="detail-main">
+        <div class="detail-hero" data-gallery>
+          {% for photo in vendor.photos %}
+            <img src="{{ photo }}" alt="Community photo of {{ vendor.name }}" referrerpolicy="no-referrer" {% if not loop.first %}hidden loading="lazy"{% endif %}>
+          {% endfor %}
+          {% if vendor.photos|length > 1 %}
+            <div class="gallery-dots" role="group" aria-label="Community photos" hidden>
+              {% for photo in vendor.photos %}
+                <button type="button" aria-label="Show photo {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="detail-title">
+          <h1>{{ vendor.name }}</h1>
+          <span class="type-badge">{{ vendor.type_label }}</span>
+          {% if vendor.listing_status == 'demo' %}<span class="type-badge">Demo</span>{% endif %}
+          {% if user_id is not none %}
+            <form id="favorite" class="favorite-form" method="post" action="{{ url_for('vendors.change_favorite', vendor_id=vendor_id) }}">
+              {{ vendor_form_tokens(vendor_csrf_token) }}
+              <button type="submit" name="action" value="{{ 'remove' if saved_vendor else 'save' }}"{% if saved_vendor %} class="is-saved"{% endif %}>
+                <span aria-hidden="true">{{ '♥' if saved_vendor else '♡' }}</span>
+                {{ 'Remove from favorites' if saved_vendor else 'Save to favorites' }}
+              </button>
+            </form>
+          {% endif %}
+        </div>
+        <p class="detail-rating">
+          {% if vendor.rating %}{{ star_line(vendor.stars) }} <strong>{{ vendor.rating }}</strong><span class="sr-only">out of 5</span>{% endif %}
+          <a href="#reviews">{{ vendor.review_count }} {{ 'review' if vendor.review_count == 1 else 'reviews' }}</a>
+        </p>
+        {% if vendor.cuisines %}
+          <ul class="cuisine-chips" aria-label="Cuisines">
+            {% for cuisine in vendor.cuisines %}<li>{{ cuisine }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+
+        <dl class="detail-facts">
+          {% set locality = [vendor.city, vendor.state]|select|join(', ') %}
+          <div><dt>Address</dt><dd>{% if vendor.street_address %}{{ vendor.street_address }}{% if locality %}, {% endif %}{% endif %}{{ locality }}{% if vendor.postal_code %} {{ vendor.postal_code }}{% endif %}{% if not (vendor.street_address or locality or vendor.postal_code) %}No address listed{% endif %}</dd></div>
+          <div><dt>Hours today</dt><dd>{% if vendor.hours_today %}<a class="today-hours" href="#hours">{{ hour_ranges(vendor.hours_today) }}</a>{% else %}No hours listed today{% endif %}</dd></div>
+          {% if vendor.phone_number %}<div><dt>Phone</dt><dd>{{ vendor.phone_number }}</dd></div>{% endif %}
+          {% if vendor.website_url %}<div><dt>Website</dt><dd><a href="{{ vendor.website_url }}">Visit website</a></dd></div>{% endif %}
+        </dl>
+        {% if vendor.description %}<p class="vendor-description">{{ vendor.description }}</p>{% endif %}
+
+        <section class="detail-section" id="menu" aria-labelledby="menu-title">
+          <h2 id="menu-title">Menu</h2>
+          {% if vendor.menu %}
+            {% if vendor.menu|selectattr('availability_status', 'equalto', 'demo_available')|list|length == vendor.menu|length %}<p class="section-note">Illustrative menu items and prices.</p>{% endif %}
+            <ul class="menu-list">
+              {% for item in vendor.menu %}
+                <li class="menu-item">
+                  <div>
+                    <h3>{{ item.item_name.removeprefix('[DEMO] ') }}</h3>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                    {% if item.availability_status == 'unavailable' %}<p class="section-note">Unavailable</p>{% endif %}
+                  </div>
+                  <strong class="menu-price">${{ '%.2f'|format(item.price) }}</strong>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}<p class="section-note">No menu items listed.</p>{% endif %}
+        </section>
+
+        <section class="detail-section" id="hours" aria-labelledby="hours-title">
+          <h2 id="hours-title">Weekly hours</h2>
+          {% if vendor.hours %}
+            <dl class="weekly-hours">
+              {% for day, ranges in vendor.hours.items() %}
+                <div {% if day == vendor.local_day %}class="current-day"{% endif %}><dt>{{ day }}</dt><dd>{{ hour_ranges(ranges) }}</dd></div>
+              {% endfor %}
+            </dl>
+          {% else %}<p class="section-note">No weekly hours listed.</p>{% endif %}
+        </section>
+
+        {% if vendor.vendor_type in ['food_truck', 'pop_up'] or vendor.stops %}
+          <section class="detail-section" aria-labelledby="stops-title">
+            <h2 id="stops-title">Upcoming stops</h2>
+            {% if vendor.stops %}
+              <ul class="menu-list">
+                {% for stop in vendor.stops %}
+                  <li class="menu-item"><div>
+                    <h3>{{ stop.location_name or stop.street_address or stop.city or 'Scheduled stop' }}</h3>
+                    <p>{{ stop.starts_at|calendar_date }} · {{ stop.starts_at.strftime('%I:%M %p').lstrip('0') }}{% if stop.starts_at.date() == stop.ends_at.date() %}–{{ stop.ends_at.strftime('%I:%M %p').lstrip('0') }}{% endif %}</p>
+                  </div></li>
+                {% endfor %}
+              </ul>
+            {% else %}<p class="section-note">No upcoming stops listed.</p>{% endif %}
+          </section>
+        {% endif %}
+      </article>
+
+      <aside class="review-pane" id="reviews" aria-labelledby="reviews-title">
+        <div class="review-heading">
+          <h2 id="reviews-title">Community reviews</h2>
+          {% if vendor.reviews %}
+            <form class="review-sort" action="{{ url_for('vendors.show', vendor_id=vendor_id) }}#reviews" method="get">
+              <label class="select">
+                <span class="sr-only">Sort reviews</span>
+                <select name="review_sort">
+                  <option value="recent" {% if sort == 'recent' %}selected{% endif %}>Most recent</option>
+                  <option value="highest" {% if sort == 'highest' %}selected{% endif %}>Highest rating</option>
+                  <option value="lowest" {% if sort == 'lowest' %}selected{% endif %}>Lowest rating</option>
+                </select>
+              </label>
+              <button type="submit">Sort</button>
+            </form>
+          {% endif %}
+        </div>
+
+        {% if review_notice %}<p class="review-feedback" role="status">{{ review_notice }}</p>{% endif %}
+        {% if review_error %}<p class="review-feedback review-error" role="alert">{{ review_error }}</p>{% endif %}
+        {% if user_id is not none %}
+          {% if editing %}
+            {% set review_action = url_for('vendors.edit_review', vendor_id=vendor_id, review_id=editing, review_sort=sort, review_page=vendor.review_page) %}
+          {% else %}
+            {% set review_action = url_for('vendors.post_review', vendor_id=vendor_id) %}
+          {% endif %}
+          <form id="review-form" class="review-form" method="post" action="{{ review_action }}">
+            <h3>{{ 'Edit your review' if editing else 'Write a review' }}</h3>
+            {{ vendor_form_tokens(vendor_csrf_token) }}
+            <label for="review-rating">Rating</label>
+            <select id="review-rating" name="rating" required>
+              <option value="">Select a rating</option>
+              {% for rating in range(5, 0, -1) %}
+                <option value="{{ rating }}" {% if review_form.rating|string == rating|string %}selected{% endif %}>{{ rating }} out of 5</option>
+              {% endfor %}
+            </select>
+            <label for="review-text">Your review</label>
+            <textarea id="review-text" name="review_text" maxlength="{{ max_review_length }}" rows="4" required>{{ review_form.review_text }}</textarea>
+            <div class="review-form-actions">
+              <button type="submit">{{ 'Save changes' if editing else 'Post review' }}</button>
+              {% if editing %}<a href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=vendor.review_page) }}#reviews">Cancel</a>{% endif %}
+            </div>
+          </form>
+        {% else %}
+          <p class="section-note">{% if has_login %}<a href="{{ request.script_root }}/login">Sign in</a>{% else %}Sign in{% endif %} to write a review.</p>
+        {% endif %}
+
+        {% for review in vendor.reviews %}
+          <article class="review-card" data-rating="{{ review.rating }}">
+            <span class="review-initials" aria-hidden="true">{{ review.display_name.split()[:2]|map('first')|join|upper }}</span>
+            <div class="review-content">
+              <div class="review-byline">
+                <h3>{{ review.display_name }}</h3>
+                {{ star_line(review.rating) }}<span class="sr-only">{{ review.rating }} out of 5</span>
+                <time datetime="{{ review.created_at.date().isoformat() }}">{{ review.created_at|calendar_date }}</time>
+              </div>
+              {% if review.review_text %}<p>{{ review.review_text }}</p>{% endif %}
+              {% if review.author_user_id == user_id %}
+                <div class="review-actions">
+                  <a href="{{ url_for('vendors.show', vendor_id=vendor_id, edit_review=review.review_id, review_sort=sort, review_page=vendor.review_page) }}#review-form">Edit<span class="sr-only"> your review</span></a>
+                  <form method="post" action="{{ url_for('vendors.remove_review', vendor_id=vendor_id, review_id=review.review_id, review_sort=sort, review_page=vendor.review_page) }}" data-delete-review>
+                    {{ vendor_form_tokens(vendor_csrf_token) }}
+                    <button type="submit">Delete<span class="sr-only"> your review</span></button>
+                  </form>
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        {% else %}<p class="section-note">No community reviews yet.</p>{% endfor %}
+
+        {% if vendor.review_pages > 1 %}
+          <nav class="review-pages" aria-label="Review pages">
+            {% if vendor.review_page > 1 %}<a href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=vendor.review_page - 1) }}#reviews">Previous reviews</a>{% endif %}
+            {% if vendor.review_page < vendor.review_pages %}<a href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=vendor.review_page + 1) }}#reviews">More reviews</a>{% endif %}
+          </nav>
+        {% endif %}
+      </aside>
+    </main>
+  {% endif %}
+</body>
+</html>

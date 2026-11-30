@@ -72,7 +72,7 @@
               <div class="badges"><span>{{ vendor.type_label }}</span>{% if vendor.listing_status == 'demo' %}<span>Demo</span>{% endif %}</div>
             </div>
             <div class="vendor-info">
-              <h2>{{ vendor.name }}</h2>
+              <h2><a class="vendor-link" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">{{ vendor.name }}</a></h2>
               {% if vendor.rating %}
                 <p class="rating">
                   <span class="stars" aria-hidden="true"><span class="stars-filled" data-stars="{{ vendor.stars }}">★★★★★</span>★★★★★</span>

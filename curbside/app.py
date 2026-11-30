@@ -5,12 +5,15 @@ import pymysql
 from flask import Flask, render_template, request
 from pymysql.cursors import DictCursor
 
+from vendor_detail import create_vendor_detail_blueprint
 
 app = Flask(__name__)
 
 # Keep review and cuisine aggregates separate so cuisine joins cannot inflate ratings.
 VENDOR_SQL = """
-SELECT v.name, v.vendor_type, v.listing_status,
+SELECT v.vendor_id, v.vendor_type, v.listing_status,
+       CASE WHEN CAST(LEFT(v.name, 7) AS BINARY) = CAST('[DEMO] ' AS BINARY)
+            THEN SUBSTRING(v.name, 8) ELSE v.name END AS display_name,
        COALESCE(tags.names, '') AS cuisines,
        CONCAT_WS(', ', NULLIF(l.city, ''), NULLIF(l.state, '')) AS location,
        COALESCE(photo.image_url, '') AS photo,
@@ -55,7 +58,7 @@ WHERE listing_status IN ('active', 'imported', 'demo') ORDER BY vendor_type
 
 SORT_ORDERS = {
     "rating": "ratings.average_rating DESC, ratings.review_count DESC, v.name, v.vendor_id",
-    "name": "v.name, v.vendor_id",
+    "name": "display_name, v.vendor_id",
     "reviews": "ratings.review_count DESC, ratings.average_rating DESC, v.name, v.vendor_id",
 }
 
@@ -67,10 +70,20 @@ def connect_database():
     if not password:
         raise RuntimeError("Set DB_PASSWORD to the MySQL app account password.")
 
+    host = os.getenv("DB_HOST", "127.0.0.1")
+    socket = os.getenv("DB_SOCKET") or None
+    direct = not socket and host not in {"127.0.0.1", "localhost", "::1"}
+    ca_file = os.getenv("DB_SSL_CA")
+    tls = None
+    if direct:
+        tls = {"check_hostname": False, "verify_mode": bool(ca_file)}
+        if ca_file:
+            tls["ca"] = ca_file
+
     return pymysql.connect(
-        host="127.0.0.1",
-        port=3307,
-        unix_socket=os.getenv("DB_SOCKET") or None,
+        host=host,
+        port=int(os.getenv("DB_PORT") or (3306 if direct else 3307)),
+        unix_socket=socket,
         user=os.getenv("DB_USER", "curbside_app"),
         password=password,
         database="restaurants",
@@ -80,6 +93,7 @@ def connect_database():
         connect_timeout=5,
         read_timeout=8,
         write_timeout=8,
+        ssl=tls,
     )
 
 
@@ -98,7 +112,7 @@ def load_directory(filters):
         average = vendor["average_rating"]
         vendor["rating"] = f"{float(average):.1f}" if average is not None else ""
         vendor["stars"] = int(float(average) + 0.5) if average is not None else 0
-        vendor["name"] = vendor["name"].removeprefix("[DEMO] ")
+        vendor["name"] = vendor.pop("display_name")
         vendor["type_label"] = type_label(vendor["vendor_type"])
         vendor["photo"] = https_photo(vendor["photo"])
     return vendors, cuisines, types
@@ -116,6 +130,9 @@ def https_photo(value):
     except ValueError:
         pass
     return ""
+
+
+app.register_blueprint(create_vendor_detail_blueprint(connect_database, type_label, https_photo))
 
 
 @app.get("/")
