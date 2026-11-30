@@ -1,0 +1,324 @@
+{% extends "owner/base.html" %}
+{% from "owner/macros.html" import csrf, location_fields %}
+{% block title %}Manage {{ vendor.name }}{% endblock %}
+{% macro stop_place(stop) -%}
+  {{ stop.location_name or stop.street_address or 'Stop' }}{% if stop.city %} · {{ [stop.city, stop.state]|select|join(', ') }}{% endif %}
+{%- endmacro %}
+{% macro when(value) -%}
+  {{ value.strftime('%a, %b ') ~ value.day ~ value.strftime(' · %I:%M %p').replace(' 0', ' ') }}
+{%- endmacro %}
+{% block content %}
+  {% set listed = vendor.listing_status in public_statuses %}
+  <p class="crumbs"><a href="{{ url_for('owner.index') }}">My vendors</a> / {{ vendor.name }}</p>
+  <div class="page-heading">
+    <div>
+      <h1>{{ vendor.name }}</h1>
+      <p class="heading-meta">
+        {% if listed %}<span class="status status-live">Listed</span>{% else %}<span class="status">Taken down</span>{% endif %}
+        {{ vendor_types.get(vendor.vendor_type, vendor.vendor_type) }} ·
+        {% if summary.total %}{{ '%.1f'|format(summary.average) }} ★ from {{ summary.total }} {{ 'review' if summary.total == 1 else 'reviews' }}{% else %}No reviews yet{% endif %}
+      </p>
+    </div>
+    {% if listed %}<a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">View public page</a>{% endif %}
+  </div>
+
+  <nav class="section-tabs" aria-label="Sections">
+    <a href="#details">Details</a><a href="#menu">Menu ({{ menu|length }})</a><a href="#hours">Hours</a>
+    <a href="#stops">Stops</a><a href="#permits">Permits</a><a href="#reviews">Reviews</a><a href="#status">Listing</a>
+  </nav>
+
+  {# ------------------------------------------------------------ details #}
+  <section class="panel" id="details" aria-labelledby="details-title">
+    <h2 id="details-title">Listing details</h2>
+    <form method="post" action="{{ url_for('owner.update_details', vendor_id=vendor.vendor_id) }}">
+      {{ csrf(owner_csrf) }}
+      <div class="field-grid">
+        <label class="field span-2">Name
+          <input name="name" maxlength="150" required value="{{ vendor.name }}">
+        </label>
+        <label class="field">Type
+          <select name="vendor_type">
+            {% for value, label in vendor_types.items() %}<option value="{{ value }}" {% if vendor.vendor_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">Time zone
+          <select name="timezone">
+            {% for zone in timezones %}<option value="{{ zone }}" {% if vendor.timezone == zone %}selected{% endif %}>{{ zone.replace('_', ' ') }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field">Phone <span class="optional">optional</span>
+          <input name="phone_number" type="tel" maxlength="30" value="{{ vendor.phone_number or '' }}">
+        </label>
+        <label class="field">Website <span class="optional">optional</span>
+          <input name="website_url" type="url" maxlength="500" placeholder="https://" value="{{ vendor.website_url or '' }}">
+        </label>
+        <label class="field span-2">Description <span class="optional">optional</span>
+          <textarea name="description" maxlength="2000" rows="3">{{ vendor.description or '' }}</textarea>
+        </label>
+      </div>
+      <h3>Cuisines</h3>
+      <fieldset class="cuisine-picker">
+        <legend class="sr-only">Cuisines (up to 10)</legend>
+        {% for cuisine in cuisines %}
+          <label><input type="checkbox" name="cuisine_id" value="{{ cuisine.cuisine_id }}" {% if cuisine.cuisine_id in selected %}checked{% endif %}> {{ cuisine.cuisine_name }}</label>
+        {% endfor %}
+      </fieldset>
+      <h3>Home location</h3>
+      {{ location_fields('', vendor) }}
+      <div class="form-actions"><button type="submit">Save details</button></div>
+    </form>
+  </section>
+
+  {# --------------------------------------------------------------- menu #}
+  <section class="panel" id="menu" aria-labelledby="menu-title">
+    <h2 id="menu-title">Menu</h2>
+    {% for item in menu %}
+      <details class="row-editor">
+        <summary>
+          {% if item.photo_url and item.photo_url.startswith('https://') %}<img class="thumb" src="{{ item.photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+          <span class="row-title">{{ item.item_name }}{% if item.category %} <span class="row-sub">{{ item.category }}</span>{% endif %}</span>
+          {% if item.availability_status == 'unavailable' %}<span class="status">Unavailable</span>{% endif %}
+          <strong class="row-price">${{ '%.2f'|format(item.price) }}</strong>
+          <span class="row-edit">Edit</span>
+        </summary>
+        <form method="post" action="{{ url_for('owner.update_menu_item', vendor_id=vendor.vendor_id, item_id=item.menu_item_id) }}">
+          {{ csrf(owner_csrf) }}
+          {{ menu_fields(item) }}
+          <div class="form-actions"><button type="submit">Save item</button></div>
+        </form>
+        <form method="post" action="{{ url_for('owner.delete_menu_item', vendor_id=vendor.vendor_id, item_id=item.menu_item_id) }}" data-confirm="Delete “{{ item.item_name }}” from your menu? Its photos are removed too.">
+          {{ csrf(owner_csrf) }}
+          <button class="button-danger" type="submit">Delete item</button>
+        </form>
+      </details>
+    {% else %}
+      <p class="hint">No menu items yet.</p>
+    {% endfor %}
+    <details class="add-block" {% if not menu %}open{% endif %}>
+      <summary>Add a menu item</summary>
+      <form method="post" action="{{ url_for('owner.add_menu_item', vendor_id=vendor.vendor_id) }}">
+        {{ csrf(owner_csrf) }}
+        {{ menu_fields({}) }}
+        <div class="form-actions"><button type="submit">Add item</button></div>
+      </form>
+    </details>
+  </section>
+
+  {# -------------------------------------------------------------- hours #}
+  <section class="panel" id="hours" aria-labelledby="hours-title">
+    <h2 id="hours-title">Weekly hours</h2>
+    <p class="hint">A closing time earlier than the opening time means you close after midnight.</p>
+    {% for row in hours %}
+      <form class="inline-row" method="post" action="{{ url_for('owner.update_hours', vendor_id=vendor.vendor_id, number=row.hours_number) }}">
+        {{ csrf(owner_csrf) }}
+        {{ hours_fields(row) }}
+        <button type="submit">Save</button>
+        <button class="button-danger" type="submit" formaction="{{ url_for('owner.delete_hours', vendor_id=vendor.vendor_id, number=row.hours_number) }}" data-confirm-button="Remove {{ row.day_of_week }} {{ row.opens }}–{{ row.closes }}?">Remove</button>
+      </form>
+    {% else %}
+      <p class="hint">No hours listed yet.</p>
+    {% endfor %}
+    <form class="inline-row add-row" method="post" action="{{ url_for('owner.add_hours', vendor_id=vendor.vendor_id) }}">
+      {{ csrf(owner_csrf) }}
+      {{ hours_fields({'opens': '11:00', 'closes': '20:00'}) }}
+      <button type="submit">Add hours</button>
+    </form>
+  </section>
+
+  {# -------------------------------------------------------------- stops #}
+  <section class="panel" id="stops" aria-labelledby="stops-title">
+    <h2 id="stops-title">Operating stops</h2>
+    <p class="hint">Where you'll be and when, in {{ vendor.timezone.replace('_', ' ') }} time. Upcoming stops show on your public page.</p>
+    <h3>Upcoming</h3>
+    {% for stop in upcoming %}{{ stop_editor(stop) }}{% else %}<p class="hint">No upcoming stops.</p>{% endfor %}
+    <details class="add-block" {% if not upcoming %}open{% endif %}>
+      <summary>Schedule a stop</summary>
+      <form method="post" action="{{ url_for('owner.add_stop', vendor_id=vendor.vendor_id) }}">
+        {{ csrf(owner_csrf) }}
+        <div class="field-grid">
+          <label class="field">Starts
+            <input name="scheduled_start" type="datetime-local" required>
+          </label>
+          <label class="field">Ends
+            <input name="scheduled_end" type="datetime-local" required>
+          </label>
+          <label class="field span-2">Location
+            <select name="location_id" data-new-location>
+              {% for place in locations %}<option value="{{ place.location_id }}">{{ stop_place(place) }}</option>{% endfor %}
+              <option value="new" {% if not locations %}selected{% endif %}>New location…</option>
+            </select>
+          </label>
+        </div>
+        <div class="new-location" data-new-location-fields>
+          {{ location_fields('stop_', {}, required=false) }}
+        </div>
+        <label class="field">Notes <span class="optional">optional</span>
+          <input name="notes" maxlength="1000" placeholder="e.g. Parked by the north entrance">
+        </label>
+        <div class="form-actions"><button type="submit">Schedule stop</button></div>
+      </form>
+    </details>
+    {% if past %}
+      <h3>Recent</h3>
+      {% for stop in past %}{{ stop_editor(stop) }}{% endfor %}
+    {% endif %}
+  </section>
+
+  {# ------------------------------------------------------------ permits #}
+  <section class="panel" id="permits" aria-labelledby="permits-title">
+    <h2 id="permits-title">Food permits</h2>
+    {% for permit in permits %}
+      <details class="row-editor">
+        <summary>
+          <span class="row-title">{{ permit.permit_type.replace('_', ' ') }} <span class="row-sub">#{{ permit.permit_number }} · {{ permit.issuing_authority }}</span></span>
+          {% if permit.expiration_date %}
+            {% if permit.expiration_date < today %}<span class="status status-warn">Expired {{ permit.expiration_date }}</span>{% else %}<span class="status">Expires {{ permit.expiration_date }}</span>{% endif %}
+          {% endif %}
+          <span class="row-edit">Edit</span>
+        </summary>
+        <form method="post" action="{{ url_for('owner.update_permit', vendor_id=vendor.vendor_id, permit_id=permit.permit_id) }}">
+          {{ csrf(owner_csrf) }}
+          {{ permit_fields(permit) }}
+          <div class="form-actions"><button type="submit">Save permit</button></div>
+        </form>
+      </details>
+    {% else %}
+      <p class="hint">No permits on file.</p>
+    {% endfor %}
+    <details class="add-block">
+      <summary>Add a permit</summary>
+      <form method="post" action="{{ url_for('owner.add_permit', vendor_id=vendor.vendor_id) }}">
+        {{ csrf(owner_csrf) }}
+        {{ permit_fields({}) }}
+        <div class="form-actions"><button type="submit">Add permit</button></div>
+      </form>
+    </details>
+  </section>
+
+  {# ------------------------------------------------------------ reviews #}
+  <section class="panel" id="reviews" aria-labelledby="reviews-title">
+    <h2 id="reviews-title">Latest reviews</h2>
+    {% for review in reviews %}
+      <article class="owner-review">
+        <p class="row-title">{{ review.display_name }} <span class="row-sub">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }} · {{ review.created_at.strftime('%b ') ~ review.created_at.day ~ review.created_at.strftime(', %Y') }}</span></p>
+        <p>{{ review.review_text|truncate(280) }}</p>
+      </article>
+    {% else %}
+      <p class="hint">No reviews yet.</p>
+    {% endfor %}
+  </section>
+
+  {# ------------------------------------------------------------- status #}
+  <section class="panel panel-danger" id="status" aria-labelledby="status-title">
+    <h2 id="status-title">Listing status</h2>
+    {% if listed %}
+      <p>Taking the listing down hides it from the directory and its public page. Your menu, hours, stops, and reviews are kept, so you can put it back any time.</p>
+      <form method="post" action="{{ url_for('owner.update_status', vendor_id=vendor.vendor_id) }}" data-confirm="Take “{{ vendor.name }}” down? It will be hidden from the directory.">
+        {{ csrf(owner_csrf) }}<input type="hidden" name="action" value="takedown">
+        <button class="button-danger" type="submit">Take listing down</button>
+      </form>
+    {% else %}
+      <p>This listing is hidden from the directory.</p>
+      <form method="post" action="{{ url_for('owner.update_status', vendor_id=vendor.vendor_id) }}">
+        {{ csrf(owner_csrf) }}<input type="hidden" name="action" value="relist">
+        <button type="submit">Put listing back up</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% macro menu_fields(item) -%}
+  <div class="field-grid">
+    <label class="field span-2">Item name
+      <input name="item_name" maxlength="150" required value="{{ item.item_name or '' }}">
+    </label>
+    <label class="field">Price ($)
+      <input name="price" type="number" min="0" max="99999.99" step="0.01" required value="{{ '%.2f'|format(item.price) if item.price is not none and item.price is defined else '' }}">
+    </label>
+    <label class="field">Category <span class="optional">optional</span>
+      <input name="category" maxlength="100" value="{{ item.category or '' }}" placeholder="e.g. Tacos">
+    </label>
+    <label class="field">Availability
+      <select name="availability_status">
+        {% for value, label in availability_options.items() %}
+          {% if value != 'demo_available' or item.availability_status == 'demo_available' %}
+            <option value="{{ value }}" {% if item.availability_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">Add a photo link <span class="optional">optional</span>
+      <input name="photo_url" type="url" maxlength="500" placeholder="https://…">
+    </label>
+    <label class="field span-2">Description <span class="optional">optional</span>
+      <textarea name="description" maxlength="2000" rows="2">{{ item.description or '' }}</textarea>
+    </label>
+  </div>
+{%- endmacro %}
+
+{% macro hours_fields(row) -%}
+  <label class="field">Day
+    <select name="day_of_week">
+      {% for day in days %}<option {% if row.day_of_week == day %}selected{% endif %}>{{ day }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field">Opens <input name="opening_time" type="time" required value="{{ row.opens }}"></label>
+  <label class="field">Closes <input name="closing_time" type="time" required value="{{ row.closes }}"></label>
+{%- endmacro %}
+
+{% macro permit_fields(permit) -%}
+  <div class="field-grid">
+    <label class="field">Permit type
+      <input name="permit_type" maxlength="100" required value="{{ permit.permit_type or '' }}" placeholder="e.g. Mobile food unit">
+    </label>
+    <label class="field">Permit number
+      <input name="permit_number" maxlength="100" required value="{{ permit.permit_number or '' }}">
+    </label>
+    <label class="field span-2">Issuing authority
+      <input name="issuing_authority" maxlength="150" required value="{{ permit.issuing_authority or '' }}" placeholder="e.g. Virginia Department of Health">
+    </label>
+    <label class="field">Issued <span class="optional">optional</span>
+      <input name="issued_date" type="date" value="{{ permit.issued_date or '' }}">
+    </label>
+    <label class="field">Expires <span class="optional">optional</span>
+      <input name="expiration_date" type="date" value="{{ permit.expiration_date or '' }}">
+    </label>
+    <label class="field span-2">Document link <span class="optional">optional</span>
+      <input name="document_url" type="url" maxlength="500" placeholder="https://" value="{{ permit.document_url or '' }}">
+    </label>
+  </div>
+{%- endmacro %}
+
+{% macro stop_editor(stop) -%}
+  <details class="row-editor">
+    <summary>
+      <span class="row-title">{{ stop_place(stop) }} <span class="row-sub">{{ when(stop.starts_at) }}–{{ stop.ends_at.strftime('%I:%M %p').lstrip('0') }}</span></span>
+      <span class="status {% if stop.stop_status.endswith('cancelled') %}status-warn{% elif stop.stop_status.endswith('completed') %}{% else %}status-live{% endif %}">{{ stop_statuses.get(stop.stop_status, stop.stop_status) }}</span>
+      <span class="row-edit">Edit</span>
+    </summary>
+    <form method="post" action="{{ url_for('owner.update_stop', vendor_id=vendor.vendor_id, stop_id=stop.stop_id) }}">
+      {{ csrf(owner_csrf) }}
+      <div class="field-grid">
+        <label class="field">Starts
+          <input name="scheduled_start" type="datetime-local" required value="{{ stop.starts_at.strftime('%Y-%m-%dT%H:%M') }}">
+        </label>
+        <label class="field">Ends
+          <input name="scheduled_end" type="datetime-local" required value="{{ stop.ends_at.strftime('%Y-%m-%dT%H:%M') }}">
+        </label>
+        <label class="field">Status
+          <select name="stop_status">
+            {% for value, label in stop_statuses.items() %}
+              {% if not value.startswith('demo_') or stop.stop_status.startswith('demo_') %}
+                <option value="{{ value }}" {% if stop.stop_status == value %}selected{% endif %}>{{ label }}</option>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">Notes <span class="optional">optional</span>
+          <input name="notes" maxlength="1000" value="{{ stop.notes or '' }}">
+        </label>
+      </div>
+      <div class="form-actions"><button type="submit">Save stop</button></div>
+    </form>
+  </details>
+{%- endmacro %}

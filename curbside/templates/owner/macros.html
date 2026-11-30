@@ -1,0 +1,30 @@
+{% macro csrf(token) -%}
+  <input type="hidden" name="owner_csrf_token" value="{{ token }}">
+{%- endmacro %}
+
+{% macro location_fields(prefix='', values={}, required=true) -%}
+  <div class="field-grid">
+    <label class="field span-2">Place name <span class="optional">optional</span>
+      <input name="{{ prefix }}location_name" maxlength="150" value="{{ values.location_name or '' }}" placeholder="e.g. Downtown Mall">
+    </label>
+    <label class="field span-2">Street address <span class="optional">optional</span>
+      <input name="{{ prefix }}street_address" maxlength="255" value="{{ values.street_address or '' }}">
+    </label>
+    <label class="field">City
+      <input name="{{ prefix }}city" maxlength="100" {% if required %}required{% endif %} value="{{ values.city or '' }}">
+    </label>
+    <label class="field">State <span class="optional">optional</span>
+      <input name="{{ prefix }}state" maxlength="50" value="{{ values.state or '' }}" placeholder="VA">
+    </label>
+    <label class="field">ZIP code <span class="optional">optional</span>
+      <input name="{{ prefix }}postal_code" maxlength="20" value="{{ values.postal_code or '' }}">
+    </label>
+    <label class="field">Latitude
+      <input name="{{ prefix }}latitude" type="number" step="0.000001" min="-90" max="90" {% if required %}required{% endif %} value="{{ values.latitude if values.latitude is not none else '' }}" placeholder="38.029306">
+    </label>
+    <label class="field">Longitude
+      <input name="{{ prefix }}longitude" type="number" step="0.000001" min="-180" max="180" {% if required %}required{% endif %} value="{{ values.longitude if values.longitude is not none else '' }}" placeholder="-78.476678">
+    </label>
+  </div>
+  <p class="hint">To find coordinates, right-click the spot in Google Maps and click the numbers to copy them.</p>
+{%- endmacro %}

@@ -1,0 +1,52 @@
+{% extends "owner/base.html" %}
+{% from "owner/macros.html" import csrf, location_fields %}
+{% block title %}Create a listing{% endblock %}
+{% block content %}
+  <p class="crumbs"><a href="{{ url_for('owner.index') }}">My vendors</a> / New listing</p>
+  <h1>Create a listing</h1>
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  <form class="panel" method="post" action="{{ url_for('owner.new_vendor') }}">
+    {{ csrf(owner_csrf) }}
+    <h2>About the vendor</h2>
+    <div class="field-grid">
+      <label class="field span-2">Name
+        <input name="name" maxlength="150" required value="{{ form.name or '' }}">
+      </label>
+      <label class="field">Type
+        <select name="vendor_type" required>
+          {% for value, label in vendor_types.items() %}<option value="{{ value }}" {% if form.vendor_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Time zone
+        <select name="timezone" required>
+          {% for zone in timezones %}<option value="{{ zone }}" {% if form.timezone == zone %}selected{% endif %}>{{ zone.replace('_', ' ') }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="field">Phone <span class="optional">optional</span>
+        <input name="phone_number" type="tel" maxlength="30" value="{{ form.phone_number or '' }}">
+      </label>
+      <label class="field">Website <span class="optional">optional</span>
+        <input name="website_url" type="url" maxlength="500" placeholder="https://" value="{{ form.website_url or '' }}">
+      </label>
+      <label class="field span-2">Description <span class="optional">optional</span>
+        <textarea name="description" maxlength="2000" rows="3">{{ form.description or '' }}</textarea>
+      </label>
+    </div>
+
+    <h2>Cuisines</h2>
+    <fieldset class="cuisine-picker">
+      <legend class="sr-only">Cuisines (up to 10)</legend>
+      {% for cuisine in cuisines %}
+        <label><input type="checkbox" name="cuisine_id" value="{{ cuisine.cuisine_id }}" {% if cuisine.cuisine_id in selected %}checked{% endif %}> {{ cuisine.cuisine_name }}</label>
+      {% endfor %}
+    </fieldset>
+
+    <h2>Home location</h2>
+    {{ location_fields('', form) }}
+
+    <div class="form-actions">
+      <button type="submit">Create listing</button>
+      <a href="{{ url_for('owner.index') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

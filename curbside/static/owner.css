@@ -1,0 +1,88 @@
+/* Owner tools. Builds on the colors and controls in vendors.css. */
+.owner-header { border-bottom: 1px solid var(--line); background: #fff; }
+.owner-nav { display: flex; align-items: center; gap: 2rem; min-height: 5rem; flex-wrap: wrap; }
+.owner-nav > a:not(.wordmark) { color: var(--muted); text-decoration: none; }
+.owner-nav > a:not(.wordmark):hover, .owner-nav > a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+
+.owner-main { padding-block: 2rem 4rem; max-width: 62rem; }
+.owner-main h1 { margin-bottom: .4rem; }
+.owner-main h2 { margin: 0 0 1rem; font-size: 1.35rem; letter-spacing: -.02em; }
+.owner-main h3 { margin: 1.5rem 0 .75rem; font-size: 1rem; }
+.crumbs { margin: 0 0 1rem; color: var(--muted); font-size: .92rem; }
+.crumbs a { color: var(--muted); }
+.page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.heading-meta { margin: 0; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.hint { color: var(--muted); font-size: .92rem; margin: .4rem 0 1rem; }
+
+.button-link { display: inline-flex; align-items: center; min-height: 3rem; padding: .6rem 1.3rem; border-radius: 99rem; background: var(--rust); color: #fff; font-weight: 650; text-decoration: none; }
+.button-link:hover { background: var(--rust-dark); }
+.button-quiet { background: #fff; color: var(--rust-dark); border: 1px solid var(--line); }
+.button-quiet:hover { background: var(--cream); }
+.owner-main button { min-height: 2.75rem; }
+.button-danger { background: #fff; color: #9b1c1c; border-color: #e6b8b0; }
+.button-danger:hover { background: #fbeae6; }
+
+.notice { padding: .8rem 1rem; border-radius: .75rem; margin: 0 0 1rem; }
+.notice-success { background: #e6f3e8; color: #1f5a2b; }
+.notice-error { background: #fbeae6; color: #8a1d0f; }
+
+.panel { border: 1px solid var(--line); border-radius: 1.1rem; background: #fff; padding: clamp(1rem, 3vw, 1.75rem); margin-bottom: 1.5rem; scroll-margin-top: 1rem; }
+.panel-danger { border-color: #ecc9c1; }
+.section-tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+.section-tabs a { padding: .4rem .85rem; border-radius: 99rem; border: 1px solid var(--line); background: var(--cream); color: var(--ink); text-decoration: none; font-size: .9rem; }
+.section-tabs a:hover { border-color: var(--rust); }
+
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1rem; }
+.span-2 { grid-column: 1 / -1; }
+.field { display: grid; gap: .35rem; font-weight: 600; font-size: .92rem; min-width: 0; }
+.optional { font-weight: 400; color: var(--muted); }
+.field input, .field select, .field textarea { font: inherit; font-weight: 400; width: 100%; min-height: 2.75rem; padding: .55rem .8rem; border: 1px solid #cfc2b3; border-radius: .6rem; background: #fff; color: var(--ink); }
+.field textarea { resize: vertical; }
+.form-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; }
+
+.cuisine-picker { border: 1px solid var(--line); border-radius: .75rem; padding: .75rem; margin: 0; max-height: 13rem; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .35rem .75rem; }
+.cuisine-picker label { display: flex; align-items: center; gap: .45rem; font-size: .92rem; }
+
+.owner-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.owner-card { display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: #fff; color: inherit; text-decoration: none; }
+.owner-card:hover { border-color: var(--rust); }
+.owner-card-name { font-weight: 700; font-size: 1.1rem; }
+.owner-card-meta { grid-column: 1; color: var(--muted); font-size: .92rem; }
+.owner-card .status { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+
+.status { display: inline-block; padding: .22rem .62rem; border-radius: 99rem; background: #eee7de; color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
+.status-live { background: #e2f1e4; color: #24602f; }
+.status-warn { background: #fbe4dc; color: #8a2a10; }
+
+.row-editor { border-top: 1px solid var(--line); }
+.row-editor:last-of-type { border-bottom: 1px solid var(--line); }
+.row-editor summary { display: flex; align-items: center; gap: .75rem; padding: .8rem .25rem; cursor: pointer; list-style: none; }
+.row-editor summary::-webkit-details-marker { display: none; }
+.row-editor[open] summary { color: var(--rust-dark); }
+.row-editor > form { padding: 0 .25rem 1rem; }
+.row-title { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.row-sub { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; }
+.row-price { font-variant-numeric: tabular-nums; }
+.row-edit { color: var(--rust-dark); font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+.thumb { width: 3rem; height: 3rem; object-fit: cover; border-radius: .5rem; background: var(--cream); }
+
+.add-block { margin-top: 1rem; border: 1px dashed #d8c9b7; border-radius: .9rem; padding: .25rem 1rem; }
+.add-block[open] { padding-bottom: 1rem; }
+.add-block summary { cursor: pointer; padding: .7rem 0; font-weight: 650; color: var(--rust-dark); }
+
+.inline-row { display: grid; grid-template-columns: minmax(8rem, 1.3fr) repeat(2, minmax(6.5rem, 1fr)) auto auto; gap: .6rem; align-items: end; padding: .6rem 0; border-top: 1px solid var(--line); }
+.add-row { border-top: 1px dashed #d8c9b7; margin-top: .5rem; padding-top: 1rem; grid-template-columns: minmax(8rem, 1.3fr) repeat(2, minmax(6.5rem, 1fr)) auto; }
+.new-location { margin-top: 1rem; padding: 1rem; border-radius: .75rem; background: var(--cream); }
+.new-location[hidden] { display: none; }
+.owner-review { border-top: 1px solid var(--line); padding: .75rem 0; }
+.owner-review p { margin: .2rem 0; }
+
+@media (max-width: 40rem) {
+  .owner-nav { gap: 1.1rem; min-height: 4rem; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+  .inline-row, .add-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .inline-row .field:first-of-type { grid-column: 1 / -1; }
+  .inline-row button { grid-column: span 3; }
+  .owner-card { grid-template-columns: 1fr; }
+  .owner-card .status { grid-column: 1; grid-row: auto; justify-self: start; }
+}

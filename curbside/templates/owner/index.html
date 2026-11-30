@@ -1,0 +1,32 @@
+{% extends "owner/base.html" %}
+{% block content %}
+  <div class="page-heading">
+    <h1>My vendors</h1>
+    <a class="button-link" href="{{ url_for('owner.new_vendor') }}">Create a listing</a>
+  </div>
+  {% if unavailable %}
+    <section class="message"><h2>Vendor tools are temporarily unavailable</h2><p>Try refreshing the page in a moment.</p></section>
+  {% elif not vendors %}
+    <section class="message">
+      <h2>You don't manage any vendors yet</h2>
+      <p>Create a listing for your restaurant, food truck, or pop-up to add menus, hours, and stops.</p>
+    </section>
+  {% else %}
+    <ul class="owner-list">
+      {% for vendor in vendors %}
+        <li>
+          <a class="owner-card" href="{{ url_for('owner.dashboard', vendor_id=vendor.vendor_id) }}">
+            <span class="owner-card-name">{{ vendor.name }}</span>
+            <span class="owner-card-meta">
+              {{ vendor_types.get(vendor.vendor_type, vendor.vendor_type) }} ·
+              {{ vendor.menu_count }} menu {{ 'item' if vendor.menu_count == 1 else 'items' }} ·
+              {{ vendor.review_count }} {{ 'review' if vendor.review_count == 1 else 'reviews' }} ·
+              {{ vendor.management_role.replace('demo_', '').replace('_', '-') }}
+            </span>
+            {% if vendor.listing_status in public_statuses %}<span class="status status-live">Listed</span>{% else %}<span class="status">Taken down</span>{% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

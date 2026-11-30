@@ -1,0 +1,9 @@
+{% extends "owner/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+  <section class="message">
+    <h1>Sign in to manage vendors</h1>
+    <p>Vendor tools are only available to signed-in owners and managers.</p>
+    <p><a href="{{ url_for('vendor_directory') }}">Back to the directory</a></p>
+  </section>
+{% endblock %}

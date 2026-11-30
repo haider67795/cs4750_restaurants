@@ -133,6 +133,9 @@ def https_photo(value):
 
 
 app.register_blueprint(create_vendor_detail_blueprint(connect_database, type_label, https_photo))
+from owner import create_owner_blueprint  # vendor owner tools under /manage
+
+app.register_blueprint(create_owner_blueprint(connect_database))
 
 
 @app.get("/")

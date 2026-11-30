@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curbside | {% block title %}Manage vendors{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='owner.css') }}">
+  <script src="{{ url_for('static', filename='owner.js') }}" defer></script>
+</head>
+<body>
+  <header class="owner-header">
+    <nav class="shell owner-nav" aria-label="Main navigation">
+      <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
+      <a href="{{ url_for('vendor_directory') }}">Discover</a>
+      <a href="{{ url_for('owner.index') }}" {% if request.endpoint == 'owner.index' %}aria-current="page"{% endif %}>My vendors</a>
+    </nav>
+  </header>
+  <main class="shell owner-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <p class="notice notice-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
