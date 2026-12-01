@@ -19,6 +19,7 @@ if (gallery) {
       const next = buttons.findIndex(button => !button.hidden);
       if (wasVisible && next !== -1) showPhoto(next);
       if (controls && buttons.filter(button => !button.hidden).length < 2) controls.hidden = true;
+      if (photos.every(item => item.hidden)) gallery.hidden = true;
     }
     photo.addEventListener('error', hideBrokenPhoto, { once: true });
     if (photo.complete && photo.naturalWidth === 0) hideBrokenPhoto();
@@ -29,4 +30,22 @@ for (const form of document.querySelectorAll('[data-delete-review]')) {
   form.addEventListener('submit', event => {
     if (!window.confirm('Delete your review?')) event.preventDefault();
   });
+}
+
+for (const image of document.querySelectorAll('.menu-thumb img')) {
+  const showPlaceholder = () => {
+    const placeholder = document.createElement('span');
+    placeholder.setAttribute('aria-hidden', 'true');
+    placeholder.textContent = 'photo';
+    image.replaceWith(placeholder);
+  };
+  image.addEventListener('error', showPlaceholder, { once: true });
+  if (image.complete && image.naturalWidth === 0) showPlaceholder();
+}
+
+for (const form of document.querySelectorAll('.review-sort')) {
+  const select = form.querySelector('select');
+  const button = form.querySelector('button');
+  if (button) button.hidden = true;
+  select.addEventListener('change', () => form.submit());
 }
