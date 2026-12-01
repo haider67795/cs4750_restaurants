@@ -1,0 +1,26 @@
+{% extends "auth/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+  <h1>Sign in</h1>
+
+  {% if error %}
+    <p class="notice notice-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <form class="auth-form" method="post" action="{{ url_for('auth.login_submit') }}">
+    <input type="hidden" name="auth_csrf_token" value="{{ auth_csrf }}">
+    {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ form.email }}"
+           required maxlength="255" autocomplete="email">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password"
+           required maxlength="200" autocomplete="current-password">
+
+    <button class="auth-submit" type="submit">Sign in</button>
+  </form>
+
+  <p class="auth-alt">New here? <a href="{{ url_for('auth.register_form') }}">Create an account</a></p>
+{% endblock %}

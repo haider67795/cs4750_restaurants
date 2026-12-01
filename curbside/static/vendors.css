@@ -20,7 +20,7 @@ button, input, select { font: inherit; }
 :focus-visible { outline: 2px solid var(--rust); outline-offset: 4px; }
 .shell { width: min(100% - 5rem, 95rem); margin-inline: auto; }
 .masthead { background: var(--cream); border-bottom: 1px solid var(--line); }
-.masthead-inner { min-height: 4.5rem; display: flex; align-items: center; }
+.masthead-inner { min-height: 4.5rem; }
 .wordmark { font-size: 1.6rem; letter-spacing: -.07em; font-weight: 800; text-decoration: none; color: var(--ink); }
 .wordmark span { color: var(--rust); }
 .discovery { padding: 2.25rem 0 1.6rem; border-bottom: 1px solid var(--line); background: #fbf8f3; }
@@ -84,3 +84,18 @@ button:hover { background: var(--rust-dark); }
   .results { padding-top: 1.25rem; }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.account-nav { display: flex; align-items: center; gap: 1rem; font-size: 0.95rem; }
+.account-nav form { margin: 0; }
+.account-nav a { color: inherit; }
+.linklike {
+  border: 0; background: none; padding: 0; font: inherit; color: inherit;
+  text-decoration: underline; cursor: pointer;
+}
+.nav-cta {
+  padding: 0.45rem 0.9rem; border-radius: 999px; background: #a33c1d;
+  color: #fff !important; text-decoration: none;
+}
+.nav-cta:hover { background: #8a3218; }
+.detail-nav .account-nav, .owner-nav .account-nav { margin-left: auto; }

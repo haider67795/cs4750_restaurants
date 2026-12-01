@@ -9,6 +9,15 @@ from vendor_detail import create_vendor_detail_blueprint
 
 app = Flask(__name__)
 
+# One stable signing key for session cookies. Without it Flask refuses sessions,
+# and a key that changes on restart would sign everyone out.
+app.secret_key = os.environ.get("SECRET_KEY") or ""
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.getenv("CURBSIDE_HTTPS") == "1",
+)
+
 # Keep review and cuisine aggregates separate so cuisine joins cannot inflate ratings.
 VENDOR_SQL = """
 SELECT v.vendor_id, v.vendor_type, v.listing_status,
@@ -136,6 +145,12 @@ app.register_blueprint(create_vendor_detail_blueprint(connect_database, type_lab
 from owner import create_owner_blueprint  # vendor owner tools under /manage
 
 app.register_blueprint(create_owner_blueprint(connect_database))
+
+from auth import create_auth_blueprint  # register, sign in, sign out
+
+app.register_blueprint(create_auth_blueprint(connect_database))
+
+
 
 # Optional local testing helper (dev_login.py is not committed). Off unless CURBSIDE_DEV_LOGIN=1.
 if os.getenv("CURBSIDE_DEV_LOGIN") == "1":
