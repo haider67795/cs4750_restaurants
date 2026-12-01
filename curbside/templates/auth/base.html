@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curbside | {% block title %}Account{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
+      {% include "account_nav.html" %}
+    </div>
+  </header>
+  <main class="shell auth-main">
+    <div class="auth-card">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</body>
+</html>

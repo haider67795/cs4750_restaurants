@@ -1,0 +1,12 @@
+<nav class="account-nav" aria-label="Account">
+  {% if current_user_id is not none %}
+    <a href="{{ url_for('owner.index') }}">My vendors</a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="auth_csrf_token" value="{{ auth_csrf_token }}">
+      <button type="submit" class="linklike">Sign out</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('auth.login_form') }}">Sign in</a>
+    <a class="nav-cta" href="{{ url_for('auth.register_form') }}">Create account</a>
+  {% endif %}
+</nav>
