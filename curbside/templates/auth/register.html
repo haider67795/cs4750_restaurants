@@ -29,7 +29,8 @@
       <input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="255">
 
       <label for="password">Password</label>
-      <input id="password" name="password" type="password" required minlength="8">
+      <input id="password" name="password" type="password" required minlength="{{ min_password_length }}" aria-describedby="signup-password-hint" autocomplete="new-password">
+      <small id="signup-password-hint">Use at least {{ min_password_length }} characters and at most {{ max_password_bytes }} UTF-8 bytes.</small>
 
       <button type="submit">Create account</button>
     </form>

@@ -12,7 +12,7 @@ CSRF_KEY = "auth_csrf_token"
 MIN_PASSWORD_LENGTH = 8
 MAX_DISPLAY_NAME = 100
 MAX_EMAIL = 255
-MAX_PASSWORD_LENGTH = 200
+MAX_PASSWORD_BYTES = 72
 
 # Imported vendor-contact rows carry this marker instead of a usable hash.
 NO_LOGIN_MARKER = "!IMPORTED_NO_LOGIN!"
@@ -74,8 +74,8 @@ def read_register_form():
         error = f"Enter a display name of {MAX_DISPLAY_NAME} characters or fewer."
     elif "@" not in form["email"] or len(form["email"]) > MAX_EMAIL:
         error = "Enter a valid email address."
-    elif not MIN_PASSWORD_LENGTH <= len(form["password"]) <= MAX_PASSWORD_LENGTH:
-        error = f"Use a password between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters."
+    elif len(form["password"]) < MIN_PASSWORD_LENGTH or len(form["password"].encode("utf-8")) > MAX_PASSWORD_BYTES:
+        error = f"Use at least {MIN_PASSWORD_LENGTH} characters and at most {MAX_PASSWORD_BYTES} UTF-8 bytes."
     return form, error
 
 
@@ -119,6 +119,8 @@ def create_auth_blueprint(connect_database):
             form=form or {"display_name": "", "email": ""},
             error=error,
             auth_csrf=auth_form_token(),
+            min_password_length=MIN_PASSWORD_LENGTH,
+            max_password_bytes=MAX_PASSWORD_BYTES,
         ), status
 
     def show_login(form=None, error=None, status=200, next_url=None):
