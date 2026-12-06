@@ -30,6 +30,9 @@ SELECT v.vendor_id, v.vendor_type, v.listing_status,
        COALESCE(tags.names, '') AS cuisines,
        CONCAT_WS(', ', NULLIF(l.city, ''), NULLIF(l.state, '')) AS location,
        COALESCE(photo.image_url, '') AS photo,
+       (SELECT GROUP_CONCAT(DISTINCT p.image_url ORDER BY p.image_url SEPARATOR ' ')
+        FROM Photo p JOIN MenuItemPhoto mp ON mp.photo_id = p.photo_id
+        WHERE p.vendor_id = v.vendor_id) AS menu_photos,
        ratings.average_rating, COALESCE(ratings.review_count, 0) AS reviews{distance_column}
 FROM Vendor v
 LEFT JOIN VendorBase b ON b.vendor_id = v.vendor_id
@@ -167,7 +170,20 @@ def load_vendors(cursor, filters):
         vendor["name"] = vendor.pop("display_name")
         vendor["type_label"] = type_label(vendor["vendor_type"])
         vendor["photo"] = https_photo(vendor["photo"])
+    fill_missing_photos(vendors)
     return vendors
+
+
+def fill_missing_photos(vendors):
+    recent = []
+    for vendor in vendors:
+        options = [url for url in map(https_photo, (vendor.pop("menu_photos") or "").split()) if url]
+        if not vendor["photo"] and options:
+            fresh = [url for url in options if url not in recent]
+            not_last = [url for url in options if url not in recent[-1:]]
+            vendor["photo"] = (fresh or not_last or options)[0]
+        if vendor["photo"]:
+            recent = (recent + [vendor["photo"]])[-2:]
 
 
 def load_directory(filters):

@@ -1,7 +1,5 @@
 .detail-header { border-bottom: 1px solid var(--line); background: #fff; }
 .detail-nav { display: flex; align-items: center; gap: 2.25rem; min-height: 5rem; }
-.discover-link { color: var(--muted); text-decoration: none; }
-.discover-link:hover { text-decoration: underline; }
 .nav-search { width: min(100%, 19rem); margin-left: auto; }
 .nav-search .search { display: block; }
 .nav-search input { min-height: 2.75rem; border-color: var(--line); }
@@ -51,6 +49,15 @@
 .review-form label { font-size: .9rem; font-weight: 650; }
 .review-form select, .review-form textarea { width: 100%; border: 1px solid var(--line); border-radius: .55rem; padding: .55rem .65rem; color: var(--ink); background: var(--paper); font: inherit; }
 .review-form select { max-width: 12rem; }
+.star-picker { border: 0; margin: 0; padding: 0; min-width: 0; }
+.star-picker legend { padding: 0; margin-bottom: .2rem; font-size: .9rem; font-weight: 650; }
+.star-picker-stars { display: inline-flex; flex-direction: row-reverse; gap: .1rem; }
+.star-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.review-form .star-picker label { padding: 0 .1rem; font-size: 1.9rem; font-weight: 400; line-height: 1; color: #d6cbbd; cursor: pointer; transition: color .12s, transform .12s; }
+.star-picker label:hover, .star-picker label:hover ~ label, .star-picker input:checked ~ label { color: var(--gold); }
+.star-picker-stars:hover input:checked ~ label:not(:hover):not(:hover ~ label) { color: #d6cbbd; }
+.star-picker label:hover { transform: scale(1.12); }
+.star-picker input:focus-visible + label { outline: 2px solid var(--rust); outline-offset: 2px; border-radius: .25rem; }
 .review-form textarea { resize: vertical; }
 .review-form-actions, .review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
 .review-form-actions button { min-height: 2.45rem; padding: .4rem .95rem; margin-top: .15rem; }
@@ -123,3 +130,6 @@ a.page-number:hover, .page-step:hover { background: #f4e4db; border-color: #e6cb
   .detail-nav { gap: 1rem; min-height: 4rem; }
   .nav-search { display: none; }
 }
+.detail-hero img:not([hidden]) { animation: hero-fade .6s ease; }
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .detail-hero img:not([hidden]) { animation: none; } }

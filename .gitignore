@@ -1,0 +1,26 @@
+# Local secrets and config (each person keeps their own)
+.env
+*.env.local
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Tools and binaries that should not be committed
+cloud-sql-proxy
+cloud-sql-proxy.exe
+node_modules/
+package-lock.json
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Quarto render output (the committed PDFs are kept)
+*_files/
+.quarto/
