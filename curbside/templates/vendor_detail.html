@@ -22,7 +22,6 @@
   <header class="detail-header">
     <nav class="shell detail-nav" aria-label="Main navigation">
       <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
-      <a class="discover-link" href="{{ url_for('vendor_directory') }}">Discover</a>
       <form class="nav-search" method="get" action="{{ url_for('vendor_directory') }}" role="search">
         <label class="search">
           <span class="search-icon" aria-hidden="true"></span>
@@ -205,13 +204,15 @@
           <form id="review-form" class="review-form" method="post" action="{{ review_action }}">
             <h3>{{ 'Edit your review' if editing else 'Write a review' }}</h3>
             {{ vendor_form_tokens(vendor_csrf_token) }}
-            <label for="review-rating">Rating</label>
-            <select id="review-rating" name="rating" required>
-              <option value="">Select a rating</option>
-              {% for rating in range(5, 0, -1) %}
-                <option value="{{ rating }}" {% if review_form.rating|string == rating|string %}selected{% endif %}>{{ rating }} out of 5</option>
-              {% endfor %}
-            </select>
+            <fieldset class="star-picker">
+              <legend>Rating</legend>
+              <div class="star-picker-stars">
+                {% for rating in range(5, 0, -1) %}
+                  <input type="radio" id="review-rating-{{ rating }}" name="rating" value="{{ rating }}" required {% if review_form.rating|string == rating|string %}checked{% endif %}>
+                  <label for="review-rating-{{ rating }}" title="{{ rating }} out of 5"><span aria-hidden="true">★</span><span class="sr-only">{{ rating }} {{ 'star' if rating == 1 else 'stars' }}</span></label>
+                {% endfor %}
+              </div>
+            </fieldset>
             <label for="review-text">Your review</label>
             <textarea id="review-text" name="review_text" maxlength="{{ max_review_length }}" rows="4" required>{{ review_form.review_text }}</textarea>
             <div class="review-form-actions">

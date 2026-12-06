@@ -29,7 +29,7 @@ SELECT v.vendor_id, v.vendor_type, v.listing_status,
             THEN SUBSTRING(v.name, 8) ELSE v.name END AS display_name,
        COALESCE(tags.names, '') AS cuisines,
        CONCAT_WS(', ', NULLIF(l.city, ''), NULLIF(l.state, '')) AS location,
-       COALESCE(photo.image_url, '') AS photo,
+       COALESCE(photo.image_url, menu_photo.image_url, '') AS photo,
        ratings.average_rating, COALESCE(ratings.review_count, 0) AS reviews{distance_column}
 FROM Vendor v
 LEFT JOIN VendorBase b ON b.vendor_id = v.vendor_id
@@ -47,6 +47,11 @@ LEFT JOIN Photo photo ON photo.photo_id = (
     SELECT MIN(p.photo_id)
     FROM Photo p JOIN ReviewPhoto rp ON rp.photo_id = p.photo_id
     WHERE p.vendor_id = v.vendor_id AND p.caption LIKE '[IMPORTED]%%'
+)
+LEFT JOIN Photo menu_photo ON photo.photo_id IS NULL AND menu_photo.photo_id = (
+    SELECT MAX(p.photo_id)
+    FROM Photo p JOIN MenuItemPhoto mp ON mp.photo_id = p.photo_id
+    WHERE p.vendor_id = v.vendor_id
 )
 {distance_join}
 WHERE v.listing_status IN ('active', 'imported', 'demo')
