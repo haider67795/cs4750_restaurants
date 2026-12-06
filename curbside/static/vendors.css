@@ -103,3 +103,4 @@ button:hover { background: var(--rust-dark); }
 }
 .nav-cta:hover { background: #8a3218; }
 .detail-nav .account-nav, .owner-nav .account-nav { margin-left: auto; }
+.account-nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }

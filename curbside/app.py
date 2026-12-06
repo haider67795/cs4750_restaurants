@@ -206,6 +206,10 @@ from auth import create_auth_blueprint  # register, sign in, sign out
 
 app.register_blueprint(create_auth_blueprint(connect_database))
 
+from account import create_account_blueprint  # my account: favorites and reviews
+
+app.register_blueprint(create_account_blueprint(connect_database, type_label))
+
 
 
 # Optional local testing helper (dev_login.py is not committed). Off unless CURBSIDE_DEV_LOGIN=1.

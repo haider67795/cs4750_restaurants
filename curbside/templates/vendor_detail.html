@@ -2,7 +2,7 @@
   <span class="stars" aria-hidden="true"><span class="stars-filled" data-stars="{{ rating }}">★★★★★</span>★★★★★</span>
 {%- endmacro %}
 {% macro hour_ranges(ranges) -%}
-  {% for hour in ranges %}{{ hour.opens }}–{{ hour.closes }}{% if hour.overnight %} next day{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+  {% for hour in ranges %}{{ hour.opens }} – {{ hour.closes }}{% if hour.overnight %} next day{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
 {%- endmacro %}
 {% macro vendor_form_tokens(token) -%}
   <input type="hidden" name="vendor_csrf_token" value="{{ token }}">
@@ -43,6 +43,7 @@
   {% else %}
     <main class="detail-layout">
       <article class="detail-main">
+        {% if vendor.photos %}
         <div class="detail-hero" data-gallery>
           {% for photo in vendor.photos %}
             <img src="{{ photo }}" alt="Photo from {{ vendor.name }}’s listing" referrerpolicy="no-referrer" {% if not loop.first %}hidden loading="lazy"{% endif %}>
@@ -55,6 +56,7 @@
             </div>
           {% endif %}
         </div>
+        {% endif %}
 
         <div class="detail-title">
           <h1>{{ vendor.name }}</h1>
@@ -72,7 +74,7 @@
         </div>
         <p class="detail-rating">
           {% if vendor.rating %}{{ star_line(vendor.stars) }} <strong>{{ vendor.rating }}</strong><span class="sr-only">out of 5</span>{% endif %}
-          <a href="#reviews">{{ vendor.review_count }} {{ 'review' if vendor.review_count == 1 else 'reviews' }}</a>
+          <a href="#reviews">{% if vendor.review_count %}{{ vendor.review_count }} {{ 'review' if vendor.review_count == 1 else 'reviews' }}{% else %}No reviews yet{% endif %}</a>
         </p>
         {% if vendor.cuisines %}
           <ul class="cuisine-chips" aria-label="Cuisines">
@@ -80,51 +82,41 @@
           </ul>
         {% endif %}
 
-        <dl class="detail-facts">
-          {% set locality = [vendor.city, vendor.state]|select|join(', ') %}
-          <div><dt>Address</dt><dd>{% if vendor.street_address %}{{ vendor.street_address }}{% if locality %}, {% endif %}{% endif %}{{ locality }}{% if vendor.postal_code %} {{ vendor.postal_code }}{% endif %}{% if not (vendor.street_address or locality or vendor.postal_code) %}No address listed{% endif %}</dd></div>
-          <div><dt>Hours today</dt><dd>{% if vendor.hours_today %}<a class="today-hours" href="#hours">{{ hour_ranges(vendor.hours_today) }}</a>{% else %}No hours listed today{% endif %}</dd></div>
-          {% if vendor.phone_number %}<div><dt>Phone</dt><dd>{{ vendor.phone_number }}</dd></div>{% endif %}
-          {% if vendor.website_url %}<div><dt>Website</dt><dd><a href="{{ vendor.website_url }}">Visit website</a></dd></div>{% endif %}
-        </dl>
         {% if vendor.description %}<p class="vendor-description">{{ vendor.description }}</p>{% endif %}
 
-        <section class="detail-section" id="menu" aria-labelledby="menu-title">
-          <h2 id="menu-title">Menu</h2>
+        <div class="detail-body">
+        <div class="detail-col">
+        <section class="detail-section menu-section" id="menu" aria-labelledby="menu-title">
+          <div class="section-head">
+            <h2 id="menu-title">Menu</h2>
+            {% if vendor.menu %}<span class="section-count">{{ vendor.menu|length }} {{ 'item' if vendor.menu|length == 1 else 'items' }}</span>{% endif %}
+          </div>
           {% if vendor.menu %}
-            {% if vendor.menu|selectattr('availability_status', 'equalto', 'demo_available')|list|length == vendor.menu|length %}<p class="section-note">Illustrative menu items and prices.</p>{% endif %}
+            {% for group in vendor.menu_groups %}
+            {% if vendor.show_categories %}<h3 class="menu-category">{{ group.label }}</h3>{% endif %}
             <ul class="menu-list">
-              {% for item in vendor.menu %}
+              {% for item in group['items'] %}
                 <li class="menu-item">
-                  {% if item.photo_url %}
-                    <img class="menu-thumbnail" src="{{ item.photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-                  {% endif %}
-                  <div>
-                    <h3>{{ item.item_name.removeprefix('[DEMO] ') }}</h3>
+                  <div class="menu-thumb">
+                    {% if item.photo_url %}<img src="{{ item.photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span aria-hidden="true">photo</span>{% endif %}
+                  </div>
+                  <div class="menu-text">
+                    <h3>{{ item.item_name }}</h3>
                     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-                    {% if item.availability_status == 'unavailable' %}<p class="section-note">Unavailable</p>{% endif %}
+                    {% if item.availability_status == 'unavailable' %}<p class="menu-unavailable">Unavailable</p>{% endif %}
                   </div>
                   <strong class="menu-price">${{ '%.2f'|format(item.price) }}</strong>
                 </li>
               {% endfor %}
             </ul>
+            {% endfor %}
+            {% if vendor.menu|selectattr('availability_status', 'equalto', 'demo_available')|list|length == vendor.menu|length %}<p class="menu-footnote">[DEMO] Items, prices and photos are illustrative — not actual offerings from this vendor.</p>{% endif %}
           {% else %}<p class="section-note">No menu items listed.</p>{% endif %}
-        </section>
-
-        <section class="detail-section" id="hours" aria-labelledby="hours-title">
-          <h2 id="hours-title">Weekly hours</h2>
-          {% if vendor.hours %}
-            <dl class="weekly-hours">
-              {% for day, ranges in vendor.hours.items() %}
-                <div {% if day == vendor.local_day %}class="current-day"{% endif %}><dt>{{ day }}</dt><dd>{{ hour_ranges(ranges) }}</dd></div>
-              {% endfor %}
-            </dl>
-          {% else %}<p class="section-note">No weekly hours listed.</p>{% endif %}
         </section>
 
         {% if vendor.vendor_type in ['food_truck', 'pop_up'] or vendor.stops %}
           <section class="detail-section" aria-labelledby="stops-title">
-            <h2 id="stops-title">Upcoming stops</h2>
+            <div class="section-head"><h2 id="stops-title">Upcoming stops</h2></div>
             {% if vendor.stops %}
               <ul class="menu-list">
                 {% for stop in vendor.stops %}
@@ -137,6 +129,49 @@
             {% else %}<p class="section-note">No upcoming stops listed.</p>{% endif %}
           </section>
         {% endif %}
+        </div>
+
+        <aside class="info-card" aria-label="Hours and location">
+          {% if vendor.status %}
+            <div class="info-block">
+              <p class="open-status{% if vendor.status.open %} is-open{% endif %}"><span class="status-dot" aria-hidden="true"></span>{{ vendor.status.headline }}</p>
+              <p class="open-detail">{{ vendor.status.detail }}</p>
+            </div>
+          {% endif %}
+          <div class="info-block">
+            <h2 class="info-label">Address</h2>
+            {% set locality = [vendor.city, vendor.state]|select|join(', ') %}
+            {% set full_address = [vendor.street_address, locality, vendor.postal_code]|select|join(' ') %}
+            {% if full_address %}
+              <address>
+                {% if vendor.street_address %}{{ vendor.street_address }}<br>{% endif %}
+                {{ locality }}{% if vendor.postal_code %} {{ vendor.postal_code }}{% endif %}
+              </address>
+              <a class="directions" href="https://www.google.com/maps/dir/?api=1&amp;destination={{ full_address|urlencode }}" target="_blank" rel="noopener">Get directions <span aria-hidden="true">→</span></a>
+            {% else %}<p class="section-note">No address listed.</p>{% endif %}
+          </div>
+          <div class="info-block" id="hours">
+            <h2 class="info-label">Weekly hours</h2>
+            {% if vendor.hours %}
+              <dl class="weekly-hours">
+                {% for day in vendor.week %}
+                  <div class="{{ 'is-today' if day.today }}{{ ' is-closed' if not day.ranges }}">
+                    <dt>{{ day.label }}{% if day.today %} · Today{% endif %}</dt>
+                    <dd>{% if day.ranges %}{{ hour_ranges(day.ranges) }}{% else %}Closed{% endif %}</dd>
+                  </div>
+                {% endfor %}
+              </dl>
+            {% else %}<p class="section-note">No weekly hours listed.</p>{% endif %}
+          </div>
+          {% if vendor.phone_number or vendor.website_url %}
+            <div class="info-block">
+              <h2 class="info-label">Contact</h2>
+              {% if vendor.phone_number %}<p class="info-line"><a href="tel:{{ vendor.phone_number }}">{{ vendor.phone_number }}</a></p>{% endif %}
+              {% if vendor.website_url %}<p class="info-line"><a href="{{ vendor.website_url }}" target="_blank" rel="noopener">Visit website</a></p>{% endif %}
+            </div>
+          {% endif %}
+        </aside>
+        </div>
       </article>
 
       <aside class="review-pane" id="reviews" aria-labelledby="reviews-title">
@@ -185,7 +220,7 @@
             </div>
           </form>
         {% else %}
-          <p class="section-note">{% if has_login %}<a href="{{ request.script_root }}/login">Sign in</a>{% else %}Sign in{% endif %} to write a review.</p>
+          <p class="section-note">{% if has_login %}<a href="{{ url_for('auth.login_form', next=request.path ~ '#reviews') }}">Sign in</a>{% else %}Sign in{% endif %} to write a review.</p>
         {% endif %}
 
         {% for review in vendor.reviews %}
@@ -213,9 +248,22 @@
         {% else %}<p class="section-note">No community reviews yet.</p>{% endfor %}
 
         {% if vendor.review_pages > 1 %}
+          {% set current = vendor.review_page %}
+          {% set last = vendor.review_pages %}
           <nav class="review-pages" aria-label="Review pages">
-            {% if vendor.review_page > 1 %}<a href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=vendor.review_page - 1) }}#reviews">Previous reviews</a>{% endif %}
-            {% if vendor.review_page < vendor.review_pages %}<a href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=vendor.review_page + 1) }}#reviews">More reviews</a>{% endif %}
+            {% if current > 1 %}<a class="page-step" href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=current - 1) }}#reviews"><span aria-hidden="true">←</span><span class="sr-only">Previous page</span></a>{% endif %}
+            {% for number in range(1, last + 1) %}
+              {% if number == 1 or number == last or (number - current)|abs <= 1 %}
+                {% if number == current %}
+                  <span class="page-number" aria-current="page"><span class="sr-only">Page </span>{{ number }}</span>
+                {% else %}
+                  <a class="page-number" href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=number) }}#reviews"><span class="sr-only">Page </span>{{ number }}</a>
+                {% endif %}
+              {% elif number == 2 or number == last - 1 %}
+                <span class="page-gap" aria-hidden="true">…</span>
+              {% endif %}
+            {% endfor %}
+            {% if current < last %}<a class="page-step" href="{{ url_for('vendors.show', vendor_id=vendor_id, review_sort=sort, review_page=current + 1) }}#reviews"><span aria-hidden="true">→</span><span class="sr-only">Next page</span></a>{% endif %}
           </nav>
         {% endif %}
       </aside>

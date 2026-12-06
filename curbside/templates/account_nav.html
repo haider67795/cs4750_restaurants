@@ -1,12 +1,13 @@
 <nav class="account-nav" aria-label="Account">
   {% if current_user_id is not none %}
-    <a href="{{ url_for('owner.index') }}"{% if request.endpoint == 'owner.index' %} aria-current="page"{% endif %}>My vendors</a>
+    <a href="{{ url_for('account.overview') }}"{% if request.blueprint == 'account' %} aria-current="page"{% endif %}>My account</a>
+    <a href="{{ url_for('owner.index') }}"{% if request.blueprint == 'owner' %} aria-current="page"{% endif %}>My vendors</a>
     <form method="post" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="auth_csrf_token" value="{{ auth_csrf_token }}">
       <button type="submit" class="linklike">Sign out</button>
     </form>
   {% else %}
-    <a href="{{ url_for('auth.login_form') }}">Sign in</a>
+    <a href="{{ url_for('auth.login_form', next=request.path) if not (request.endpoint or '').startswith('auth.') else url_for('auth.login_form') }}">Sign in</a>
     <a class="nav-cta" href="{{ url_for('auth.register_form') }}">Create account</a>
   {% endif %}
 </nav>

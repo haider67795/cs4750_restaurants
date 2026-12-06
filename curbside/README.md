@@ -64,7 +64,7 @@ Open [Curbside](http://127.0.0.1:8080/). In Google Cloud Shell, add `--host=0.0.
 ## Demo walkthrough
 
 - Browse the directory as a guest, choose a city or sort by distance, then use **Export results** to download the filtered list.
-- Use **Create account** to make a demo user, or use a test login supplied by the team. These website accounts are separate from the MySQL account in `.env`. Open a vendor to save it or post, edit, and delete a review.
+- Use **Create account** to make a demo user, or use a test login supplied by the team. These website accounts are separate from the MySQL account in `.env`. Open a vendor to save it or post, edit, and delete a review. **My account** lists your saved vendors and reviews, lets you remove or delete them, and downloads either list as CSV or JSON.
 - Open **My vendors** and create a test listing to try the management tools. Use **Export records** on its dashboard to preview and download selected data.
 - In that listing's **Menu** section, use **Import menu CSV** to preview and add menu items in one batch. The CSV needs `item_name` and `price` headers. It can also include `description`, `category`, `availability_status`, and `photo_url`. Leave the status blank to mark items available.
 

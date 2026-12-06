@@ -1,0 +1,103 @@
+{% extends "owner/base.html" %}
+{% block title %}My account{% endblock %}
+{% macro stars(rating) -%}
+  <span class="stars" aria-hidden="true"><span class="stars-filled" data-stars="{{ rating }}">★★★★★</span>★★★★★</span><span class="sr-only">{{ rating }} out of 5</span>
+{%- endmacro %}
+{% macro csrf() -%}
+  <input type="hidden" name="vendor_csrf_token" value="{{ vendor_csrf_token }}">
+{%- endmacro %}
+{% macro downloads(dataset, label) -%}
+  <div class="export-links" aria-label="Download {{ label }}">
+    <span>Download</span>
+    <a href="{{ url_for('account.export', dataset=dataset, fmt='csv') }}">CSV</a>
+    <a href="{{ url_for('account.export', dataset=dataset, fmt='json') }}">JSON</a>
+  </div>
+{%- endmacro %}
+{% block content %}
+  {% if unavailable %}
+    <section class="message"><h2>Your account is temporarily unavailable</h2><p>Try refreshing the page in a moment.</p></section>
+  {% else %}
+    <div class="page-heading">
+      <div>
+        <h1>{{ profile.display_name }}</h1>
+        <p class="heading-meta">{{ profile.email }} · Member since {{ profile.joined_at.strftime('%B %Y') }}</p>
+      </div>
+    </div>
+    <nav class="section-tabs" aria-label="Account sections">
+      <a href="#favorites">Saved vendors ({{ favorites|length }})</a>
+      <a href="#reviews">My reviews ({{ reviews|length }})</a>
+    </nav>
+
+    <section class="panel" id="favorites" aria-labelledby="favorites-title">
+      <div class="panel-heading">
+        <h2 id="favorites-title">Saved vendors</h2>
+        {% if favorites %}{{ downloads('favorites', 'saved vendors') }}{% endif %}
+      </div>
+      {% if favorites %}
+        <ul class="account-list">
+          {% for vendor in favorites %}
+            <li class="account-row">
+              <div class="account-row-main">
+                {% if vendor.listed %}
+                  <a class="account-row-title" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">{{ vendor.name }}</a>
+                {% else %}
+                  <span class="account-row-title">{{ vendor.name }}</span> <span class="status">No longer listed</span>
+                {% endif %}
+                <p class="account-row-meta">
+                  {{ vendor.type_label }}{% if vendor.city %} · {{ vendor.city }}{% if vendor.state %}, {{ vendor.state }}{% endif %}{% endif %}
+                  {% if vendor.average_rating is not none %} · {{ stars((vendor.average_rating|float + 0.5)|int) }} {{ vendor.average_rating }} ({{ vendor.review_count }}){% endif %}
+                  · Saved {{ vendor.saved_at.strftime('%b ') ~ vendor.saved_at.day ~ vendor.saved_at.strftime(', %Y') }}
+                </p>
+              </div>
+              <form method="post" action="{{ url_for('account.remove_favorite', vendor_id=vendor.vendor_id) }}">
+                {{ csrf() }}
+                <button type="submit" class="button-quiet">Remove<span class="sr-only"> {{ vendor.name }}</span></button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="hint">You haven't saved any vendors yet. Tap <strong>Save to favorites</strong> on a vendor's page to keep it here.</p>
+        <a class="button-link button-quiet" href="{{ url_for('vendor_directory') }}">Browse vendors</a>
+      {% endif %}
+    </section>
+
+    <section class="panel" id="reviews" aria-labelledby="reviews-title">
+      <div class="panel-heading">
+        <h2 id="reviews-title">My reviews</h2>
+        {% if reviews %}{{ downloads('reviews', 'my reviews') }}{% endif %}
+      </div>
+      {% if reviews %}
+        <ul class="account-list">
+          {% for review in reviews %}
+            <li class="account-row account-review">
+              <div class="account-row-main">
+                {% if review.listed %}
+                  <a class="account-row-title" href="{{ url_for('vendors.show', vendor_id=review.vendor_id) }}#reviews">{{ review.vendor_name }}</a>
+                {% else %}
+                  <span class="account-row-title">{{ review.vendor_name }}</span> <span class="status">No longer listed</span>
+                {% endif %}
+                <p class="account-row-meta">
+                  {{ stars(review.rating) }}
+                  <time datetime="{{ review.created_at.date().isoformat() }}">{{ review.created_at.strftime('%b ') ~ review.created_at.day ~ review.created_at.strftime(', %Y') }}</time>{% if review.updated_at %} · edited{% endif %}
+                </p>
+                {% if review.review_text %}<p class="account-review-text">{{ review.review_text }}</p>{% endif %}
+              </div>
+              <div class="account-row-actions">
+                {% if review.listed %}
+                  <a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=review.vendor_id, edit_review=review.review_id) }}#review-form">Edit<span class="sr-only"> review of {{ review.vendor_name }}</span></a>
+                {% endif %}
+                <form method="post" action="{{ url_for('account.remove_review', review_id=review.review_id) }}" data-confirm="Delete your review of {{ review.vendor_name }}?">
+                  {{ csrf() }}
+                  <button type="submit" class="button-danger">Delete<span class="sr-only"> review of {{ review.vendor_name }}</span></button>
+                </form>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="hint">You haven't written any reviews yet. Open a vendor's page to share your experience.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

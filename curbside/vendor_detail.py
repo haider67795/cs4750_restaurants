@@ -20,7 +20,8 @@ from vendor_forms import require_vendor_submission, signed_in_user, vendor_form_
 VENDOR_SQL = """
 SELECT v.name, v.vendor_type, v.listing_status, v.description, v.phone_number, v.website_url,
        v.timezone, l.street_address, l.city, l.state, l.postal_code,
-       DAYNAME(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', v.timezone)) AS local_day
+       DAYNAME(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', v.timezone)) AS local_day,
+       TIME_TO_SEC(TIME(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', v.timezone))) AS local_seconds
 FROM Vendor v
 LEFT JOIN VendorBase b ON b.vendor_id = v.vendor_id
 LEFT JOIN Location l ON l.location_id = b.location_id
@@ -45,7 +46,8 @@ FROM MenuItem mi WHERE mi.vendor_id = %s ORDER BY mi.category, mi.item_name, mi.
 HOURS_SQL = """
 SELECT day_of_week, TIME_FORMAT(opening_time, '%%l:%%i %%p') AS opens,
        TIME_FORMAT(closing_time, '%%l:%%i %%p') AS closes,
-       opening_time > closing_time AS overnight
+       opening_time > closing_time AS overnight,
+       TIME_TO_SEC(opening_time) AS opens_at, TIME_TO_SEC(closing_time) AS closes_at
 FROM OperatingHours WHERE vendor_id = %s ORDER BY day_of_week, opening_time, hours_number
 """
 
@@ -74,6 +76,8 @@ REVIEW_ORDERS = {
     "lowest": "r.rating, r.created_at DESC, r.review_id DESC",
 }
 REVIEWS_PER_PAGE = 4
+WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+DISPLAY_WEEK = WEEKDAYS[6:] + WEEKDAYS[:6]
 EASTERN_TIME = ZoneInfo("America/New_York")
 REVIEW_NOTICES = {"posted": "Review posted.", "updated": "Review updated.", "deleted": "Review deleted."}
 
@@ -88,6 +92,62 @@ ON DUPLICATE KEY UPDATE saved_at = Favorites.saved_at
 def is_favorite(cursor, user_id, vendor_id):
     cursor.execute("SELECT 1 FROM Favorites WHERE user_id = %s AND vendor_id = %s", (user_id, vendor_id))
     return cursor.fetchone() is not None
+
+
+def open_status(hours, local_day, now):
+    """Describe whether the vendor is open at local time `now` (seconds since midnight)."""
+    if local_day not in WEEKDAYS or now is None or not hours:
+        return None
+    today = WEEKDAYS.index(local_day)
+    yesterday = WEEKDAYS[today - 1]
+    for row in hours.get(yesterday, []):
+        if row["overnight"] and now < row["closes_at"]:
+            return {"open": True, "headline": "Open now", "detail": f"Closes at {row['closes']}"}
+    for row in hours.get(local_day, []):
+        if row["opens_at"] <= now and (row["overnight"] or now < row["closes_at"]):
+            return {"open": True, "headline": "Open now", "detail": f"Closes at {row['closes']}"}
+
+    headline = "Closed now" if hours.get(local_day) else "Closed today"
+    later_today = [row for row in hours.get(local_day, []) if row["opens_at"] > now]
+    if later_today:
+        first = min(later_today, key=lambda row: row["opens_at"])
+        return {"open": False, "headline": headline, "detail": f"Opens today at {first['opens']}"}
+    for offset in range(1, 8):
+        day = WEEKDAYS[(today + offset) % 7]
+        if hours.get(day):
+            first = min(hours[day], key=lambda row: row["opens_at"])
+            when = "tomorrow" if offset == 1 else f"next {day}" if offset == 7 else day
+            return {"open": False, "headline": headline, "detail": f"Opens {when} at {first['opens']}"}
+    return None
+
+
+PLACEHOLDER_CUISINES = {"cuisine unspecified", "unspecified"}
+
+
+def capitalize_first(text):
+    return text[:1].upper() + text[1:]
+
+
+def tidy_display_text(vendor):
+    """Strip seed-data markers and placeholders so they never reach the page."""
+    if (vendor["description"] or "").startswith("[DEMO PLACEHOLDER]"):
+        vendor["description"] = ""
+    vendor["cuisines"] = [name for name in vendor["cuisines"] if name.strip().lower() not in PLACEHOLDER_CUISINES]
+    for review in vendor["reviews"]:
+        review["review_text"] = (review["review_text"] or "").removeprefix("[DEMO REVIEW]").strip()
+
+    groups = []
+    for item in vendor["menu"]:
+        item["item_name"] = capitalize_first(item["item_name"].removeprefix("[DEMO] ").strip())
+        item["description"] = (item["description"] or "").removeprefix("[DEMO] ").strip()
+        label = capitalize_first((item["category"] or "Other").removeprefix("Demo ").strip()) or "Other"
+        if groups and groups[-1]["label"] == label:
+            groups[-1]["items"].append(item)
+        else:
+            groups.append({"label": label, "items": [item]})
+    vendor["menu_groups"] = groups
+    # Headings only help when a category actually groups several items.
+    vendor["show_categories"] = len(groups) > 1 and any(len(group["items"]) > 1 for group in groups)
 
 
 def load_vendor(cursor, vendor_id, sort, page):
@@ -113,7 +173,11 @@ def load_vendor(cursor, vendor_id, sort, page):
     for row in cursor.fetchall():
         hours.setdefault(row["day_of_week"], []).append(row)
     vendor["hours"] = hours
-    vendor["hours_today"] = hours.get(vendor["local_day"], [])
+    vendor["week"] = [
+        {"label": day[:3], "ranges": hours.get(day, []), "today": day == vendor["local_day"]}
+        for day in DISPLAY_WEEK
+    ]
+    vendor["status"] = open_status(hours, vendor["local_day"], vendor["local_seconds"])
 
     cursor.execute(STOPS_SQL, {"vendor_id": vendor_id, "timezone": vendor["timezone"]})
     vendor["stops"] = cursor.fetchall()
@@ -186,6 +250,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
         menu_photos = [item["photo_url"] for item in vendor["menu"] if item["photo_url"]]
         imported_photos = map(https_url, vendor["photos"])
         vendor["photos"] = list(dict.fromkeys(url for url in [*menu_photos, *imported_photos] if url))[:4]
+        tidy_display_text(vendor)
         has_login = any(rule.rule == "/login" and "GET" in rule.methods for rule in current_app.url_map.iter_rules())
         return render_template(
             "vendor_detail.html",
