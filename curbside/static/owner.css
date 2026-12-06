@@ -86,3 +86,27 @@
   .owner-card { grid-template-columns: 1fr; }
   .owner-card .status { grid-column: 1; grid-row: auto; justify-self: start; }
 }
+
+/* My account page and export links (also used on the owner dashboard). */
+.panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.panel-heading h2 { margin: 0; }
+.export-links { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.export-links a { padding: .28rem .7rem; border: 1px solid var(--line); border-radius: 99rem; background: var(--cream); color: var(--rust-dark); font-weight: 650; text-decoration: none; }
+.export-links a:hover { border-color: var(--rust); background: #f4e4db; }
+.account-list { list-style: none; margin: 0; padding: 0; }
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+.account-row:first-child { border-top: 0; padding-top: .25rem; }
+.account-row-main { min-width: 0; }
+.account-row-title { font-weight: 700; font-size: 1.05rem; color: var(--ink); }
+a.account-row-title { text-decoration: none; }
+a.account-row-title:hover { color: var(--rust-dark); text-decoration: underline; text-underline-offset: .2em; }
+.account-row-meta { margin: .3rem 0 0; color: var(--muted); font-size: .92rem; }
+.account-review { align-items: flex-start; }
+.account-review-text { margin: .5rem 0 0; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.account-row-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.account-row form { margin: 0; }
+.account-row .button-link, .account-row button { min-height: 2.5rem; padding: .4rem 1rem; font-size: .92rem; }
+@media (max-width: 36rem) {
+  .account-row, .account-review { flex-direction: column; align-items: stretch; }
+  .account-row-actions { justify-content: flex-start; }
+}

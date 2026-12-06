@@ -218,7 +218,7 @@
             </div>
           </form>
         {% else %}
-          <p class="section-note">{% if has_login %}<a href="{{ request.script_root }}/login">Sign in</a>{% else %}Sign in{% endif %} to write a review.</p>
+          <p class="section-note">{% if has_login %}<a href="{{ url_for('auth.login_form', next=request.path ~ '#reviews') }}">Sign in</a>{% else %}Sign in{% endif %} to write a review.</p>
         {% endif %}
 
         {% for review in vendor.reviews %}

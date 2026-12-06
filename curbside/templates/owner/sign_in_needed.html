@@ -4,6 +4,7 @@
   <section class="message">
     <h1>Sign in to manage vendors</h1>
     <p>Vendor tools are only available to signed-in owners and managers.</p>
+    <p><a href="{{ url_for('auth.login_form', next=request.path) }}">Sign in</a> or <a href="{{ url_for('auth.register_form') }}">create an account</a> to continue.</p>
     <p><a href="{{ url_for('vendor_directory') }}">Back to the directory</a></p>
   </section>
 {% endblock %}

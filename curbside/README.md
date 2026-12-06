@@ -4,7 +4,7 @@ A Flask app for browsing the CS4750 `restaurants` database. Select a vendor to v
 
 ## Set up a database account
 
-Use the existing `curbside_app` account on `cs4750restaurants:us-east4:cs4750-restaurants-v2`. The grants in [app_permissions.sql](app_permissions.sql) cover the directory, vendor details, and planned write features. Flask loads `DB_USER` and `DB_PASSWORD` from a local `.env` when you start it with the Flask CLI. Git ignores that file.
+Use the existing `curbside_app` account on `cs4750restaurants:us-east4:cs4750-restaurants-v2`. The grants in [app_permissions.sql](app_permissions.sql) cover the directory, vendor details, and planned write features. Flask loads `DB_USER`, `DB_PASSWORD`, and `SECRET_KEY` from a local `.env` when you start it with the Flask CLI. Git ignores that file. `SECRET_KEY` signs the login session cookie; generate one with `python -c "import secrets; print(secrets.token_hex(32))"`. Without it the app uses a temporary key and everyone is signed out whenever it restarts.
 
 Flask will enforce session and ownership checks when customer and vendor management routes are added. MySQL uses the shared app account for all queries.
 
