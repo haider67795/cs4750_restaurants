@@ -68,4 +68,24 @@ Open [Curbside](http://127.0.0.1:8080/). In Google Cloud Shell, add `--host=0.0.
 - Open **My vendors** and create a test listing to try the management tools. Use **Export records** on its dashboard to preview and download selected data.
 - In that listing's **Menu** section, use **Import menu CSV** to preview and add menu items in one batch. The CSV needs `item_name` and `price` headers. It can also include `description`, `category`, `availability_status`, and `photo_url`. Leave the status blank to mark items available.
 
-For a hosted Flask deployment with a Cloud SQL Unix socket, set `DB_SOCKET=/cloudsql/cs4750restaurants:us-east4:cs4750-restaurants-v2` and use a production WSGI server. Set `CURBSIDE_HTTPS=1` when the app is served over HTTPS.
+## Deploy to Cloud Run
+
+The `Procfile` starts Gunicorn on the port Cloud Run assigns. Deploy from `curbside/` so the build sees the app files and uses this directory's `.gcloudignore`. Check the upload list with `gcloud meta list-files-for-upload` before deploying.
+
+In project `cs4750restaurants`, create a service account named `curbside-run` and grant it **Cloud SQL Client**. In Secret Manager, create `curbside-secret-key` with a newly generated Flask signing key and `curbside-db-password` with the password for `curbside_app`. Grant the service account **Secret Manager Secret Accessor** on those two secrets. The Google Cloud account deploying the service also needs permission to use the service account.
+
+In Cloud Shell, from the `curbside/` directory, run the following. Replace `:1` if you stored either secret in a different version.
+
+```bash
+gcloud run deploy curbside \
+  --source . \
+  --project cs4750restaurants \
+  --region us-east4 \
+  --service-account curbside-run@cs4750restaurants.iam.gserviceaccount.com \
+  --add-cloudsql-instances cs4750restaurants:us-east4:cs4750-restaurants-v2 \
+  --set-env-vars DB_USER=curbside_app,DB_SOCKET=/cloudsql/cs4750restaurants:us-east4:cs4750-restaurants-v2,CURBSIDE_HTTPS=1 \
+  --set-secrets SECRET_KEY=curbside-secret-key:1,DB_PASSWORD=curbside-db-password:1 \
+  --no-invoker-iam-check
+```
+
+Open the HTTPS `run.app` URL shown after deployment in a private browser window. Check that vendor cards load, then sign in and try a review and an owner action with a test account. Use the hosted URL for the demo and submission.
