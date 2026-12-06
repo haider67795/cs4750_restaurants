@@ -1,6 +1,6 @@
 <nav class="account-nav" aria-label="Account">
   {% if current_user_id is not none %}
-    <a href="{{ url_for('owner.index') }}">My vendors</a>
+    <a href="{{ url_for('owner.index') }}"{% if request.endpoint == 'owner.index' %} aria-current="page"{% endif %}>My vendors</a>
     <form method="post" action="{{ url_for('auth.logout') }}">
       <input type="hidden" name="auth_csrf_token" value="{{ auth_csrf_token }}">
       <button type="submit" class="linklike">Sign out</button>

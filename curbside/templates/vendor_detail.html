@@ -156,7 +156,9 @@
 
         {% if review_notice %}<p class="review-feedback" role="status">{{ review_notice }}</p>{% endif %}
         {% if review_error %}<p class="review-feedback review-error" role="alert">{{ review_error }}</p>{% endif %}
-        {% if user_id is not none %}
+        {% if existing_review_id and not editing %}
+          <p class="section-note"><a href="{{ url_for('vendors.show', vendor_id=vendor_id, edit_review=existing_review_id, review_sort=sort, review_page=vendor.review_page) }}#review-form">Edit your review</a></p>
+        {% elif user_id is not none %}
           {% if editing %}
             {% set review_action = url_for('vendors.edit_review', vendor_id=vendor_id, review_id=editing, review_sort=sort, review_page=vendor.review_page) %}
           {% else %}

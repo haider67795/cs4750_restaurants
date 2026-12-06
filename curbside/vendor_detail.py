@@ -8,6 +8,7 @@ from reviews import (
     MAX_REVIEW_LENGTH,
     delete_review,
     insert_review,
+    latest_user_review_id,
     owned_review,
     read_review_form,
     update_review,
@@ -140,6 +141,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
         page = max(1, request.args.get("review_page", 1, type=int))
         user_id = signed_in_user()
         saved_vendor = False
+        existing_review_id = None
         if editing is not None and user_id is None:
             abort(401, description="Sign in before editing a review.")
         try:
@@ -147,6 +149,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
                 vendor = load_vendor(cursor, vendor_id, sort, page)
                 if vendor is not None and user_id is not None:
                     saved_vendor = is_favorite(cursor, user_id, vendor_id)
+                    existing_review_id = latest_user_review_id(cursor, vendor_id, user_id)
                 if vendor is not None and editing is not None:
                     saved = owned_review(cursor, editing, vendor_id, user_id)
                     if saved is None:
@@ -179,6 +182,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
             saved_vendor=saved_vendor,
             vendor_csrf_token=vendor_form_token() if user_id is not None else None,
             editing=editing,
+            existing_review_id=existing_review_id,
             review_form=form or {"rating": "", "review_text": ""},
             max_review_length=MAX_REVIEW_LENGTH,
             review_error=review_error,
@@ -218,12 +222,20 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
             return render_vendor(vendor_id, form=form, review_error=error, status=400)
         try:
             with connect_database() as connection, connection.cursor() as cursor:
-                review_id = insert_review(cursor, vendor_id, user_id, form)
+                connection.begin()
+                # Serialize submissions by this author so concurrent requests cannot both insert.
+                cursor.execute("SELECT user_id FROM `User` WHERE user_id = %s FOR UPDATE", (user_id,))
+                if cursor.fetchone() is None:
+                    abort(404)
+                existing_review_id = latest_user_review_id(cursor, vendor_id, user_id)
+                if existing_review_id is None and insert_review(cursor, vendor_id, user_id, form) is None:
+                    abort(404)
+                connection.commit()
         except (MySQLError, RuntimeError) as exc:
             current_app.logger.error("Could not post review for vendor %d: %s", vendor_id, exc)
             return render_vendor(vendor_id, form=form, review_error="Could not post your review. Try again.", status=503)
-        if review_id is None:
-            abort(404)
+        if existing_review_id is not None:
+            return render_vendor(vendor_id, review_error="You already reviewed this vendor.", status=409)
         return redirect(url_for("vendors.show", vendor_id=vendor_id, review_notice="posted", _anchor="reviews"), 303)
 
     @detail.post("/vendors/<int:vendor_id>/reviews/<int:review_id>/edit")

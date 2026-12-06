@@ -1,6 +1,10 @@
 .auth-main { max-width: 26rem; padding-block: 3rem; }
 .auth-card { display: flex; flex-direction: column; gap: 0.75rem; }
 .auth-card h1 { margin: 0; }
+.auth-card .notice-error {
+  margin: 0; padding: .75rem .9rem; border-radius: .6rem;
+  background: #f9ede8; color: var(--rust-dark);
+}
 .auth-lede { margin: 0; color: #5f5e5a; }
 .auth-form { display: flex; flex-direction: column; gap: 0.35rem; margin-block: 1rem 0; }
 .auth-form label { font-weight: 500; margin-top: 0.6rem; }

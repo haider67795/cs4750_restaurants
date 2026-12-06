@@ -12,7 +12,10 @@ app = Flask(__name__)
 
 # One stable signing key for session cookies. Without it Flask refuses sessions,
 # and a key that changes on restart would sign everyone out.
-app.secret_key = os.environ.get("SECRET_KEY") or ""
+secret_key = os.environ.get("SECRET_KEY", "")
+if not secret_key.strip():
+    raise RuntimeError("Set SECRET_KEY in curbside/.env or the environment before starting Flask.")
+app.secret_key = secret_key
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -256,6 +259,8 @@ def export_directory():
     if filters["sort"] == "distance":
         fields += ("distance_miles",)
     rows = [{field: vendor[field] for field in fields} for vendor in vendors]
+    for row, vendor in zip(rows, vendors):
+        row["average_rating"] = float(vendor["rating"]) if vendor["rating"] else None
     datasets = {"vendors": (fields, rows)}
     if action == "download":
         return download_export("curbside-vendors", datasets, export_format)
