@@ -11,6 +11,7 @@
 .crumbs { margin: 0 0 1rem; color: var(--muted); font-size: .92rem; }
 .crumbs a { color: var(--muted); }
 .page-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.heading-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .heading-meta { margin: 0; color: var(--muted); display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
 .hint { color: var(--muted); font-size: .92rem; margin: .4rem 0 1rem; }
 

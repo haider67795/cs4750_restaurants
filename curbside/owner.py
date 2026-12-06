@@ -20,6 +20,8 @@ from urllib.parse import urlsplit
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from pymysql import IntegrityError, MySQLError
 
+from data_exports import EXPORT_FORMATS, download_export, export_preview
+
 VENDOR_TYPES = {"restaurant": "Restaurant", "food_truck": "Food truck", "pop_up": "Pop-up"}
 TIMEZONES = [
     "America/New_York", "America/Chicago", "America/Denver", "America/Phoenix",
@@ -115,6 +117,31 @@ LIMIT 5
 """
 
 REVIEW_SUMMARY_SQL = "SELECT AVG(rating) AS average, COUNT(*) AS total FROM Review WHERE vendor_id = %s"
+
+EXPORT_CUISINES_SQL = """
+SELECT GROUP_CONCAT(c.cuisine_name ORDER BY c.cuisine_name SEPARATOR ', ') AS cuisines
+FROM VendorCuisine vc JOIN Cuisine c ON c.cuisine_id = vc.cuisine_id WHERE vc.vendor_id = %s
+"""
+EXPORT_REVIEWS_SQL = """
+SELECT r.review_id, u.display_name, r.rating, r.review_text, r.created_at, r.updated_at
+FROM Review r JOIN `User` u ON u.user_id = r.author_user_id
+WHERE r.vendor_id = %s ORDER BY r.created_at DESC, r.review_id DESC
+"""
+EXPORT_STOPS_SQL = """
+SELECT s.stop_id, s.stop_status, s.notes, s.scheduled_start AS scheduled_start_utc,
+       s.scheduled_end AS scheduled_end_utc, s.actual_start AS actual_start_utc,
+       s.actual_end AS actual_end_utc, l.location_name, l.street_address, l.city, l.state,
+       l.postal_code, l.latitude, l.longitude
+FROM OperatingStop s JOIN Location l ON l.location_id = s.location_id
+WHERE s.vendor_id = %s ORDER BY s.scheduled_start, s.stop_id
+"""
+EXPORT_SECTIONS = {
+    "profile": "Vendor profile",
+    "reviews": "Customer reviews",
+    "stops": "Operating logs and stops",
+    "menu": "Menu items",
+}
+EXPORT_QUERIES = {"reviews": EXPORT_REVIEWS_SQL, "stops": EXPORT_STOPS_SQL, "menu": MENU_SQL}
 
 
 # ------------------------------------------------------------------ form reading
@@ -450,6 +477,49 @@ def create_owner_blueprint(connect_database):
             hours=hours, upcoming=upcoming, past=past, locations=locations, permits=permits,
             summary=summary, reviews=reviews, today=date.today(),
         )
+
+    @owner.get("/<int:vendor_id>/export")
+    def export_vendor(vendor_id):
+        action = request.args.get("action", "preview")
+        export_format = request.args.get("format", "json")
+        if action not in {"preview", "download"} or export_format not in EXPORT_FORMATS:
+            abort(400)
+        selected = set(request.args.getlist("include"))
+        if "action" not in request.args and "include" not in request.args:
+            selected = {"profile", "reviews", "stops"}
+        if selected - EXPORT_SECTIONS.keys():
+            abort(400)
+
+        datasets = {}
+        try:
+            with transaction() as cursor:
+                vendor = managed_vendor(cursor, vendor_id, request_user())
+                if "profile" in selected:
+                    profile = {field: value for field, value in vendor.items() if field != "management_role"}
+                    cursor.execute(EXPORT_CUISINES_SQL, (vendor_id,))
+                    profile.update(cursor.fetchone())
+                    datasets["profile"] = (tuple(profile), [profile])
+                for section, query in EXPORT_QUERIES.items():
+                    if section in selected:
+                        cursor.execute(query, (vendor_id,))
+                        datasets[section] = (tuple(column[0] for column in cursor.description), cursor.fetchall())
+        except (MySQLError, RuntimeError) as error:
+            current_app.logger.error("Could not export vendor %d: %s", vendor_id, error)
+            abort(503)
+
+        if action == "download" and datasets:
+            return download_export(f"curbside-vendor-{vendor_id}", datasets, export_format)
+        response = current_app.make_response(render_template(
+            "export.html", title="Export your records", subtitle=vendor["name"],
+            back_url=url_for("owner.dashboard", vendor_id=vendor_id), back_label="Back to vendor",
+            sections=EXPORT_SECTIONS, selected=selected, export_format=export_format,
+            preview=export_preview(datasets, export_format) if datasets else "",
+            empty_selection=not datasets,
+        ))
+        response.cache_control.no_store = True
+        if not datasets:
+            response.status_code = 400
+        return response
 
     # ------------------------------------------------------- vendor details
 

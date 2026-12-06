@@ -2,9 +2,10 @@ import os
 from urllib.parse import urlsplit
 
 import pymysql
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request, url_for
 from pymysql.cursors import DictCursor
 
+from data_exports import EXPORT_FORMATS, download_export, export_preview
 from vendor_detail import create_vendor_detail_blueprint
 
 app = Flask(__name__)
@@ -26,7 +27,7 @@ SELECT v.vendor_id, v.vendor_type, v.listing_status,
        COALESCE(tags.names, '') AS cuisines,
        CONCAT_WS(', ', NULLIF(l.city, ''), NULLIF(l.state, '')) AS location,
        COALESCE(photo.image_url, '') AS photo,
-       ratings.average_rating, COALESCE(ratings.review_count, 0) AS reviews
+       ratings.average_rating, COALESCE(ratings.review_count, 0) AS reviews{distance_column}
 FROM Vendor v
 LEFT JOIN VendorBase b ON b.vendor_id = v.vendor_id
 LEFT JOIN Location l ON l.location_id = b.location_id
@@ -44,11 +45,17 @@ LEFT JOIN Photo photo ON photo.photo_id = (
     FROM Photo p JOIN ReviewPhoto rp ON rp.photo_id = p.photo_id
     WHERE p.vendor_id = v.vendor_id AND p.caption LIKE '[IMPORTED]%%'
 )
+{distance_join}
 WHERE v.listing_status IN ('active', 'imported', 'demo')
   AND (%(type)s = '' OR v.vendor_type = %(type)s)
   AND (%(cuisine)s = '' OR EXISTS (
       SELECT 1 FROM VendorCuisine vc JOIN Cuisine c ON c.cuisine_id = vc.cuisine_id
       WHERE vc.vendor_id = v.vendor_id AND c.cuisine_name = %(cuisine)s
+  ))
+  AND (%(city)s = '' OR l.city = %(city)s OR EXISTS (
+      SELECT 1 FROM OperatingStop s JOIN Location stop_location ON stop_location.location_id = s.location_id
+      WHERE s.vendor_id = v.vendor_id AND stop_location.city = %(city)s
+        AND s.scheduled_end >= UTC_TIMESTAMP() AND s.stop_status NOT IN ('cancelled', 'demo_cancelled')
   ))
   AND (v.name LIKE %(pattern)s ESCAPE '!' OR v.description LIKE %(pattern)s ESCAPE '!'
        OR tags.names LIKE %(pattern)s ESCAPE '!')
@@ -65,10 +72,44 @@ SELECT DISTINCT vendor_type FROM Vendor
 WHERE listing_status IN ('active', 'imported', 'demo') ORDER BY vendor_type
 """
 
+# Milestone 2 query 4: both a base city and a city with upcoming stops can match.
+CITY_SQL = """
+SELECT DISTINCT l.city
+FROM Vendor v
+JOIN (
+    SELECT vendor_id, location_id FROM VendorBase
+    UNION
+    SELECT vendor_id, location_id FROM OperatingStop
+    WHERE scheduled_end >= UTC_TIMESTAMP() AND stop_status NOT IN ('cancelled', 'demo_cancelled')
+) places ON places.vendor_id = v.vendor_id
+JOIN Location l ON l.location_id = places.location_id
+WHERE v.listing_status IN ('active', 'imported', 'demo') AND l.city <> ''
+ORDER BY l.city
+"""
+
+# Milestone 2 query 7: the closest base or current stop, measured from Charlottesville.
+DISTANCE_JOIN = """
+LEFT JOIN (
+    SELECT places.vendor_id,
+           MIN(ST_Distance_Sphere(POINT(IF(l.longitude = -180, 180, l.longitude), l.latitude),
+                                  POINT(-78.476678, 38.029306))) / 1609.344 AS distance_miles
+    FROM (
+        SELECT vendor_id, location_id FROM VendorBase
+        UNION
+        SELECT vendor_id, location_id FROM OperatingStop
+        WHERE scheduled_start <= UTC_TIMESTAMP() AND scheduled_end > UTC_TIMESTAMP()
+          AND stop_status NOT IN ('cancelled', 'demo_cancelled')
+    ) places
+    JOIN Location l ON l.location_id = places.location_id
+    GROUP BY places.vendor_id
+) distance ON distance.vendor_id = v.vendor_id
+"""
+
 SORT_ORDERS = {
     "rating": "ratings.average_rating DESC, ratings.review_count DESC, v.name, v.vendor_id",
     "name": "display_name, v.vendor_id",
     "reviews": "ratings.review_count DESC, ratings.average_rating DESC, v.name, v.vendor_id",
+    "distance": "distance_miles IS NULL, distance_miles, display_name, v.vendor_id",
 }
 
 VENDOR_TYPES = {"restaurant": "Restaurant", "food_truck": "Food truck", "pop_up": "Pop-up"}
@@ -106,17 +147,16 @@ def connect_database():
     )
 
 
-def load_directory(filters):
+def load_vendors(cursor, filters):
     query = filters["q"].replace("!", "!!").replace("%", "!%").replace("_", "!_")
     parameters = {**filters, "pattern": f"%{query}%"}
-    with connect_database() as connection, connection.cursor() as cursor:
-        cursor.execute(VENDOR_SQL + SORT_ORDERS[filters["sort"]], parameters)
-        vendors = cursor.fetchall()
-        cursor.execute(CUISINE_SQL)
-        cuisines = [row["cuisine_name"] for row in cursor.fetchall()]
-        cursor.execute(VENDOR_TYPE_SQL)
-        types = {row["vendor_type"]: type_label(row["vendor_type"]) for row in cursor.fetchall()}
-
+    by_distance = filters["sort"] == "distance"
+    sql = VENDOR_SQL.format(
+        distance_join=DISTANCE_JOIN if by_distance else "",
+        distance_column=", distance.distance_miles" if by_distance else "",
+    )
+    cursor.execute(sql + SORT_ORDERS[filters["sort"]], parameters)
+    vendors = cursor.fetchall()
     for vendor in vendors:
         average = vendor["average_rating"]
         vendor["rating"] = f"{float(average):.1f}" if average is not None else ""
@@ -124,7 +164,20 @@ def load_directory(filters):
         vendor["name"] = vendor.pop("display_name")
         vendor["type_label"] = type_label(vendor["vendor_type"])
         vendor["photo"] = https_photo(vendor["photo"])
-    return vendors, cuisines, types
+    return vendors
+
+
+def load_directory(filters):
+    with connect_database() as connection, connection.cursor() as cursor:
+        vendors = load_vendors(cursor, filters)
+        cursor.execute(CUISINE_SQL)
+        cuisines = [row["cuisine_name"] for row in cursor.fetchall()]
+        cursor.execute(VENDOR_TYPE_SQL)
+        types = {row["vendor_type"]: type_label(row["vendor_type"]) for row in cursor.fetchall()}
+
+        cursor.execute(CITY_SQL)
+        cities = [row["city"] for row in cursor.fetchall()]
+    return vendors, cuisines, types, cities
 
 
 def type_label(vendor_type):
@@ -159,22 +212,55 @@ if os.getenv("CURBSIDE_DEV_LOGIN") == "1":
     app.register_blueprint(dev_login)
 
 
-@app.get("/")
-def vendor_directory():
+def directory_filters():
     filters = {
         "q": request.args.get("q", "").strip(),
         "cuisine": request.args.get("cuisine", "").strip(),
         "type": request.args.get("type", "").strip(),
+        "city": request.args.get("city", "").strip(),
         "sort": request.args.get("sort", "rating"),
     }
     if filters["sort"] not in SORT_ORDERS:
         filters["sort"] = "rating"
+    return filters
 
+
+@app.get("/")
+def vendor_directory():
+    filters = directory_filters()
     try:
-        vendors, cuisines, types = load_directory(filters)
+        vendors, cuisines, types, cities = load_directory(filters)
     except (pymysql.MySQLError, RuntimeError) as error:
         app.logger.error("Could not load the vendor directory: %s", error)
         return render_template("vendor_directory.html", filters=filters, unavailable=True), 503
     return render_template(
-        "vendor_directory.html", filters=filters, vendors=vendors, cuisines=cuisines, types=types
+        "vendor_directory.html", filters=filters, vendors=vendors, cuisines=cuisines, types=types, cities=cities
+    )
+
+
+@app.get("/export")
+def export_directory():
+    filters = directory_filters()
+    export_format = request.args.get("format", "json")
+    action = request.args.get("action", "preview")
+    if export_format not in EXPORT_FORMATS or action not in {"preview", "download"}:
+        abort(400)
+    try:
+        with connect_database() as connection, connection.cursor() as cursor:
+            vendors = load_vendors(cursor, filters)
+    except (pymysql.MySQLError, RuntimeError) as error:
+        app.logger.error("Could not export vendor results: %s", error)
+        abort(503)
+
+    fields = ("vendor_id", "name", "vendor_type", "listing_status", "cuisines", "location", "average_rating", "reviews")
+    if filters["sort"] == "distance":
+        fields += ("distance_miles",)
+    rows = [{field: vendor[field] for field in fields} for vendor in vendors]
+    datasets = {"vendors": (fields, rows)}
+    if action == "download":
+        return download_export("curbside-vendors", datasets, export_format)
+    return render_template(
+        "export.html", title="Export search results", subtitle=f"{len(rows)} matching vendors",
+        back_url=url_for("vendor_directory", **filters), back_label="Back to results",
+        filters=filters, export_format=export_format, preview=export_preview(datasets, export_format),
     )

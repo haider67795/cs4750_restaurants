@@ -19,7 +19,10 @@
         {% if summary.total %}{{ '%.1f'|format(summary.average) }} ★ from {{ summary.total }} {{ 'review' if summary.total == 1 else 'reviews' }}{% else %}No reviews yet{% endif %}
       </p>
     </div>
-    {% if listed %}<a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">View public page</a>{% endif %}
+    <div class="heading-actions">
+      {% if listed %}<a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">View public page</a>{% endif %}
+      <a class="button-link" href="{{ url_for('owner.export_vendor', vendor_id=vendor.vendor_id) }}">Export records</a>
+    </div>
   </div>
 
   <nav class="section-tabs" aria-label="Sections">

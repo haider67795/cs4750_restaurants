@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curbside | {{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendors.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='exports.css') }}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="wordmark" href="{{ url_for('vendor_directory') }}">Curbside<span>.</span></a>
+      {% include "account_nav.html" %}
+    </div>
+  </header>
+  <main class="shell export-page">
+    <a class="export-back" href="{{ back_url }}">{{ back_label }}</a>
+    <div class="export-layout">
+      <section class="export-options" aria-labelledby="export-title">
+        <h1 id="export-title">{{ title }}</h1>
+        <p class="export-subtitle">{{ subtitle }}</p>
+        <form method="get">
+          {% for key, value in (filters|default({})).items() %}
+            <input type="hidden" name="{{ key }}" value="{{ value }}">
+          {% endfor %}
+          {% if sections %}
+            <fieldset class="export-sections">
+              <legend>Include</legend>
+              {% for key, label in sections.items() %}
+                <label><input type="checkbox" name="include" value="{{ key }}" {% if key in selected %}checked{% endif %}>{{ label }}</label>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+          <label class="export-format">
+            <span>File format</span>
+            <select name="format">
+              <option value="json" {% if export_format == 'json' %}selected{% endif %}>JSON</option>
+              <option value="csv" {% if export_format == 'csv' %}selected{% endif %}>CSV</option>
+            </select>
+          </label>
+          {% if sections %}<p class="export-help">When you select multiple sections, CSV files download together in a ZIP.</p>{% endif %}
+          {% if empty_selection %}<p class="export-error" role="alert">Select at least one section to export.</p>{% endif %}
+          <div class="export-actions">
+            <button name="action" value="download" type="submit">Download export</button>
+            <button class="export-secondary" name="action" value="preview" type="submit">Update preview</button>
+          </div>
+        </form>
+      </section>
+      <section class="export-preview" aria-labelledby="preview-title">
+        <h2 id="preview-title">Preview · {{ export_format|upper }}</h2>
+        <p>Up to two records per section.</p>
+        {% if preview %}<pre tabindex="0"><code>{{ preview }}</code></pre>{% endif %}
+      </section>
+    </div>
+  </main>
+</body>
+</html>
