@@ -8,6 +8,8 @@ write repeats the check inside the SQL statement itself
 vendor the user does not manage. These follow milestone 2 queries 20, 22-24,
 27-34, 36, 38, 40, and 41.
 """
+import csv
+import io
 import os
 import re
 from contextlib import contextmanager
@@ -18,6 +20,7 @@ from secrets import token_urlsafe
 from urllib.parse import urlsplit
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
+from itsdangerous import BadData, URLSafeTimedSerializer
 from pymysql import IntegrityError, MySQLError
 
 from data_exports import EXPORT_FORMATS, download_export, export_preview
@@ -35,6 +38,10 @@ STOP_STATUSES = {
     "demo_scheduled": "Scheduled (demo)", "demo_completed": "Completed (demo)", "demo_cancelled": "Cancelled (demo)",
 }
 CSRF_KEY = "owner_csrf_token"
+MENU_IMPORT_MAX_BYTES = 64 * 1024
+MENU_IMPORT_MAX_ROWS = 100
+MENU_IMPORT_REQUIRED = {"item_name", "price"}
+MENU_IMPORT_FIELDS = MENU_IMPORT_REQUIRED | {"description", "category", "availability_status", "photo_url"}
 
 
 # --------------------------------------------------------------------------- SQL
@@ -150,8 +157,8 @@ class FormError(ValueError):
     """A problem with submitted form data, shown to the user as-is."""
 
 
-def text(name, label, *, max_len, required=False):
-    value = request.form.get(name, "").strip()
+def text(name, label, *, max_len, required=False, fields=None):
+    value = (request.form if fields is None else fields).get(name, "").strip()
     if required and not value:
         raise FormError(f"{label} is required.")
     if len(value) > max_len:
@@ -159,15 +166,15 @@ def text(name, label, *, max_len, required=False):
     return value or None
 
 
-def choice(name, label, options):
-    value = request.form.get(name, "")
+def choice(name, label, options, *, fields=None):
+    value = (request.form if fields is None else fields).get(name, "")
     if value not in options:
         raise FormError(f"Choose a valid {label.lower()}.")
     return value
 
 
-def https_link(name, label):
-    value = text(name, label, max_len=500)
+def https_link(name, label, *, fields=None):
+    value = text(name, label, max_len=500, fields=fields)
     if value:
         try:
             parts = urlsplit(value)
@@ -178,8 +185,8 @@ def https_link(name, label):
     return value
 
 
-def decimal_number(name, label, low, high, places):
-    raw = request.form.get(name, "").strip()
+def decimal_number(name, label, low, high, places, *, fields=None):
+    raw = (request.form if fields is None else fields).get(name, "").strip()
     try:
         value = Decimal(raw).quantize(Decimal(1).scaleb(-places))
     except (InvalidOperation, ValueError):
@@ -246,15 +253,63 @@ def read_cuisine_ids():
     return sorted(ids)
 
 
-def read_menu_item():
+def read_menu_item(fields=None):
     return {
-        "item_name": text("item_name", "Item name", max_len=150, required=True),
-        "description": text("description", "Description", max_len=2000),
-        "price": decimal_number("price", "Price", 0, Decimal("99999.99"), 2),
-        "category": text("category", "Category", max_len=100),
-        "availability_status": choice("availability_status", "Availability", AVAILABILITY),
-        "photo_url": https_link("photo_url", "Photo link"),
+        "item_name": text("item_name", "Item name", max_len=150, required=True, fields=fields),
+        "description": text("description", "Description", max_len=2000, fields=fields),
+        "price": decimal_number("price", "Price", 0, Decimal("99999.99"), 2, fields=fields),
+        "category": text("category", "Category", max_len=100, fields=fields),
+        "availability_status": choice("availability_status", "Availability", AVAILABILITY, fields=fields),
+        "photo_url": https_link("photo_url", "Photo link", fields=fields),
     }
+
+
+def menu_item_key(item):
+    return item["item_name"].casefold(), (item["category"] or "").strip().casefold()
+
+
+def read_menu_csv(upload):
+    if upload is None or not upload.filename:
+        raise FormError("Choose a CSV file.")
+    data = upload.stream.read(MENU_IMPORT_MAX_BYTES + 1)
+    if len(data) > MENU_IMPORT_MAX_BYTES:
+        raise FormError("Choose a CSV file no larger than 64 KB.")
+    try:
+        source = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise FormError("Save the file as a UTF-8 CSV and try again.") from None
+
+    reader = csv.DictReader(io.StringIO(source, newline=""), strict=True)
+    items, seen = [], set()
+    try:
+        headers = reader.fieldnames or []
+        columns = set(headers)
+        if not MENU_IMPORT_REQUIRED <= columns:
+            raise FormError("Include the item_name and price column headers.")
+        if len(headers) != len(columns) or columns - MENU_IMPORT_FIELDS:
+            raise FormError("Use the supported column headers once each.")
+        for row in reader:
+            if len(items) >= MENU_IMPORT_MAX_ROWS:
+                raise FormError("Import up to 100 menu items at a time.")
+            if None in row or any(value is None for value in row.values()):
+                raise FormError(f"Line {reader.line_num}: The number of values must match the header.")
+            fields = {name: value.strip() for name, value in row.items()}
+            fields["availability_status"] = fields.get("availability_status") or "available"
+            try:
+                item = read_menu_item(fields)
+            except FormError as error:
+                raise FormError(f"Line {reader.line_num}: {error}") from error
+            key = menu_item_key(item)
+            if key in seen:
+                raise FormError(f"Line {reader.line_num}: This item name and category appear twice in the CSV.")
+            seen.add(key)
+            item["price"] = format(item["price"], "f")
+            items.append(item)
+    except csv.Error:
+        raise FormError(f"Could not read the CSV near line {reader.line_num}. Check commas and quotation marks.") from None
+    if not items:
+        raise FormError("Add at least one menu item below the column headers.")
+    return items
 
 
 def read_hours():
@@ -377,6 +432,8 @@ def create_owner_blueprint(connect_database):
         if signed_in_user() is None:
             return render_template("owner/sign_in_needed.html"), 401
         if request.method == "POST":
+            if request.endpoint == "owner.import_menu":
+                request.max_content_length = 160 * 1024
             expected = session.get(CSRF_KEY, "")
             provided = request.form.get(CSRF_KEY, "")
             if not expected or not compare_digest(provided.encode(), expected.encode()):
@@ -575,22 +632,65 @@ def create_owner_blueprint(connect_database):
 
     # ------------------------------------------------------------------ menu
 
+    @owner.route("/<int:vendor_id>/menu/import", methods=["GET", "POST"])
+    def import_menu(vendor_id):
+        user_id = request_user()
+        try:
+            with reading() as cursor:
+                vendor = managed_vendor(cursor, vendor_id, user_id)
+        except (MySQLError, RuntimeError) as error:
+            current_app.logger.error("Could not load menu import for vendor %d: %s", vendor_id, error)
+            return render_template("owner/index.html", unavailable=True), 503
+
+        if request.method == "GET":
+            return render_template("owner/import_menu.html", vendor=vendor)
+
+        signer = URLSafeTimedSerializer(current_app.secret_key, salt="curbside-menu-import")
+        try:
+            if request.form.get("action") == "preview":
+                items = read_menu_csv(request.files.get("menu_csv"))
+                payload = signer.dumps({"vendor_id": vendor_id, "user_id": user_id, "items": items})
+                return render_template("owner/import_menu.html", vendor=vendor, items=items, payload=payload)
+            if request.form.get("action") != "confirm":
+                abort(400)
+            try:
+                batch = signer.loads(request.form.get("payload", ""), max_age=900)
+            except BadData:
+                raise FormError("That preview expired or could not be verified. Upload the CSV again.") from None
+            if batch["vendor_id"] != vendor_id or batch["user_id"] != user_id:
+                abort(403)
+            items = batch["items"]
+
+            with transaction() as cursor:
+                # Lock the vendor before checking current menu rows or writing the batch.
+                cursor.execute(
+                    f"SELECT v.vendor_id FROM Vendor v WHERE v.vendor_id = %s "
+                    f"AND {MANAGES.format(table='v')} FOR UPDATE", (vendor_id, user_id),
+                )
+                if cursor.fetchone() is None:
+                    abort(404)
+                cursor.execute("SELECT item_name, category FROM MenuItem WHERE vendor_id = %s", (vendor_id,))
+                existing = {menu_item_key(item) for item in cursor.fetchall()}
+                for item in items:
+                    if menu_item_key(item) in existing:
+                        raise FormError(f'{item["item_name"]} already exists in that category. Check the CSV and try again.')
+                    insert_menu_item(cursor, vendor_id, user_id, item)
+        except FormError as error:
+            return render_template("owner/import_menu.html", vendor=vendor, error=str(error)), 400
+        except (MySQLError, RuntimeError) as error:
+            current_app.logger.error("Menu import failed for vendor %d: %s", vendor_id, error)
+            return render_template(
+                "owner/import_menu.html", vendor=vendor, error="Could not import this menu. Try again in a moment."
+            ), 503
+        flash(f"Imported {len(items)} menu {'item' if len(items) == 1 else 'items'}.", "success")
+        return back_to(vendor_id, "menu")
+
     @owner.post("/<int:vendor_id>/menu")
     def add_menu_item(vendor_id):
         user_id = signed_in_user()
 
         def change(cursor):
-            item = read_menu_item()
-            # Milestone 2 query 33: add a menu item only to a managed vendor.
-            cursor.execute(
-                f"""INSERT INTO MenuItem (vendor_id, item_name, description, price, category, availability_status)
-                    SELECT v.vendor_id, %s, %s, %s, %s, %s FROM Vendor v
-                    WHERE v.vendor_id = %s AND {MANAGES.format(table='v')}""",
-                (item["item_name"], item["description"], item["price"], item["category"],
-                 item["availability_status"], vendor_id, user_id),
-            )
-            if item["photo_url"]:
-                add_menu_photo(cursor, vendor_id, cursor.lastrowid, user_id, item)
+            insert_menu_item(cursor, vendor_id, user_id, read_menu_item())
 
         return save(vendor_id, "menu", "Menu item added.", change)
 
@@ -802,6 +902,21 @@ def add_cuisines(cursor, vendor_id, cuisine_ids):
         f"INSERT INTO VendorCuisine (vendor_id, cuisine_id) SELECT %s, cuisine_id FROM Cuisine WHERE cuisine_id IN ({marks})",
         (vendor_id, *cuisine_ids),
     )
+
+
+def insert_menu_item(cursor, vendor_id, user_id, item):
+    # Milestone 2 query 33: add a menu item only to a managed vendor.
+    cursor.execute(
+        f"""INSERT INTO MenuItem (vendor_id, item_name, description, price, category, availability_status)
+            SELECT v.vendor_id, %s, %s, %s, %s, %s FROM Vendor v
+            WHERE v.vendor_id = %s AND {MANAGES.format(table='v')}""",
+        (item["item_name"], item["description"], item["price"], item["category"],
+         item["availability_status"], vendor_id, user_id),
+    )
+    if not cursor.rowcount:
+        abort(404)
+    if item["photo_url"]:
+        add_menu_photo(cursor, vendor_id, cursor.lastrowid, user_id, item)
 
 
 def add_menu_photo(cursor, vendor_id, item_id, user_id, item):

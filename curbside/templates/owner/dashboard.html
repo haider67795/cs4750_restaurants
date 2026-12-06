@@ -74,7 +74,10 @@
 
   {# --------------------------------------------------------------- menu #}
   <section class="panel" id="menu" aria-labelledby="menu-title">
-    <h2 id="menu-title">Menu</h2>
+    <div class="menu-section-header">
+      <h2 id="menu-title">Menu</h2>
+      <a class="button-link button-quiet" href="{{ url_for('owner.import_menu', vendor_id=vendor.vendor_id) }}">Import menu CSV</a>
+    </div>
     {% for item in menu %}
       <details class="row-editor">
         <summary>
