@@ -279,26 +279,30 @@ def read_menu_csv(upload):
     except UnicodeDecodeError:
         raise FormError("Save the file as a UTF-8 CSV and try again.") from None
 
-    reader = csv.DictReader(io.StringIO(source, newline=""), strict=True)
+    reader = csv.reader(io.StringIO(source, newline=""), strict=True)
     items, seen = [], set()
     try:
-        headers = reader.fieldnames or []
+        headers = next(reader, [])
         columns = set(headers)
         if not MENU_IMPORT_REQUIRED <= columns:
             raise FormError("Include the item_name and price column headers.")
         if len(headers) != len(columns) or columns - MENU_IMPORT_FIELDS:
             raise FormError("Use the supported column headers once each.")
         for row in reader:
+            if not row:
+                continue
             if len(items) >= MENU_IMPORT_MAX_ROWS:
                 raise FormError("Import up to 100 menu items at a time.")
-            if None in row or any(value is None for value in row.values()):
+            if len(row) != len(headers):
                 raise FormError(f"Line {reader.line_num}: The number of values must match the header.")
-            fields = {name: value.strip() for name, value in row.items()}
+            fields = {name: value.strip() for name, value in zip(headers, row)}
             fields["availability_status"] = fields.get("availability_status") or "available"
             try:
                 item = read_menu_item(fields)
             except FormError as error:
                 raise FormError(f"Line {reader.line_num}: {error}") from error
+            if item["item_name"].startswith(("=", "+", "-", "@")):
+                raise FormError(f"Line {reader.line_num}: Item names cannot start with =, +, - or @.")
             key = menu_item_key(item)
             if key in seen:
                 raise FormError(f"Line {reader.line_num}: This item name and category appear twice in the CSV.")
