@@ -1,5 +1,7 @@
 import re
+from datetime import datetime
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 from flask import Blueprint, abort, current_app, redirect, render_template, request, url_for
 from pymysql import MySQLError
@@ -8,6 +10,7 @@ from reviews import (
     MAX_REVIEW_LENGTH,
     delete_review,
     insert_review,
+    latest_user_review_id,
     owned_review,
     read_review_form,
     update_review,
@@ -33,10 +36,11 @@ ORDER BY p.photo_id DESC LIMIT 4
 """
 
 MENU_SQL = """
-SELECT m.item_name, m.description, m.price, m.category, m.availability_status,
-       (SELECT p.image_url FROM MenuItemPhoto mp JOIN Photo p ON p.photo_id = mp.photo_id
-        WHERE mp.menu_item_id = m.menu_item_id ORDER BY p.photo_id LIMIT 1) AS image_url
-FROM MenuItem m WHERE m.vendor_id = %s ORDER BY m.category, m.item_name, m.menu_item_id
+SELECT mi.item_name, mi.description, mi.price, mi.category, mi.availability_status,
+       (SELECT p.image_url FROM MenuItemPhoto mp
+        JOIN Photo p ON p.photo_id = mp.photo_id AND p.vendor_id = mi.vendor_id
+        WHERE mp.menu_item_id = mi.menu_item_id ORDER BY p.photo_id DESC LIMIT 1) AS photo_url
+FROM MenuItem mi WHERE mi.vendor_id = %s ORDER BY mi.category, mi.item_name, mi.menu_item_id
 """
 
 HOURS_SQL = """
@@ -58,7 +62,8 @@ ORDER BY s.scheduled_start, s.stop_id LIMIT 5
 """
 
 REVIEWS_SQL = """
-SELECT r.review_id, r.author_user_id, u.display_name, r.rating, r.review_text, r.created_at
+SELECT r.review_id, r.author_user_id, u.display_name, r.rating, r.review_text,
+       UNIX_TIMESTAMP(r.created_at) AS created_epoch
 FROM Review r JOIN `User` u ON u.user_id = r.author_user_id
 WHERE r.vendor_id = %s
 ORDER BY {order}
@@ -73,6 +78,7 @@ REVIEW_ORDERS = {
 REVIEWS_PER_PAGE = 4
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 DISPLAY_WEEK = WEEKDAYS[6:] + WEEKDAYS[:6]
+EASTERN_TIME = ZoneInfo("America/New_York")
 REVIEW_NOTICES = {"posted": "Review posted.", "updated": "Review updated.", "deleted": "Review deleted."}
 
 SAVE_FAVORITE_SQL = """
@@ -199,6 +205,10 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
     def calendar_date(value):
         return f"{value:%b} {value.day}, {value:%Y}"
 
+    @detail.app_template_filter("review_eastern_time")
+    def review_eastern_time(created_epoch):
+        return datetime.fromtimestamp(created_epoch, tz=EASTERN_TIME)
+
     def render_vendor(vendor_id, *, editing=None, form=None, review_error=None, status=200):
         sort = request.args.get("review_sort", "recent")
         if sort not in REVIEW_ORDERS:
@@ -206,6 +216,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
         page = max(1, request.args.get("review_page", 1, type=int))
         user_id = signed_in_user()
         saved_vendor = False
+        existing_review_id = None
         if editing is not None and user_id is None:
             abort(401, description="Sign in before editing a review.")
         try:
@@ -213,6 +224,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
                 vendor = load_vendor(cursor, vendor_id, sort, page)
                 if vendor is not None and user_id is not None:
                     saved_vendor = is_favorite(cursor, user_id, vendor_id)
+                    existing_review_id = latest_user_review_id(cursor, vendor_id, user_id)
                 if vendor is not None and editing is not None:
                     saved = owned_review(cursor, editing, vendor_id, user_id)
                     if saved is None:
@@ -233,10 +245,12 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
             vendor["website_url"] = ""
         if re.fullmatch(r"\+1-202-555-01\d{2}", vendor["phone_number"] or ""):
             vendor["phone_number"] = ""
-        vendor["photos"] = list(dict.fromkeys(filter(None, map(https_url, vendor["photos"]))))
-        tidy_display_text(vendor)
         for item in vendor["menu"]:
-            item["image_url"] = https_url(item["image_url"] or "")
+            item["photo_url"] = https_url(item["photo_url"] or "")
+        menu_photos = [item["photo_url"] for item in vendor["menu"] if item["photo_url"]]
+        imported_photos = map(https_url, vendor["photos"])
+        vendor["photos"] = list(dict.fromkeys(url for url in [*menu_photos, *imported_photos] if url))[:4]
+        tidy_display_text(vendor)
         has_login = any(rule.rule == "/login" and "GET" in rule.methods for rule in current_app.url_map.iter_rules())
         return render_template(
             "vendor_detail.html",
@@ -248,6 +262,7 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
             saved_vendor=saved_vendor,
             vendor_csrf_token=vendor_form_token() if user_id is not None else None,
             editing=editing,
+            existing_review_id=existing_review_id,
             review_form=form or {"rating": "", "review_text": ""},
             max_review_length=MAX_REVIEW_LENGTH,
             review_error=review_error,
@@ -287,12 +302,20 @@ def create_vendor_detail_blueprint(connect_database, type_label, https_url):
             return render_vendor(vendor_id, form=form, review_error=error, status=400)
         try:
             with connect_database() as connection, connection.cursor() as cursor:
-                review_id = insert_review(cursor, vendor_id, user_id, form)
+                connection.begin()
+                # Serialize submissions by this author so concurrent requests cannot both insert.
+                cursor.execute("SELECT user_id FROM `User` WHERE user_id = %s FOR UPDATE", (user_id,))
+                if cursor.fetchone() is None:
+                    abort(404)
+                existing_review_id = latest_user_review_id(cursor, vendor_id, user_id)
+                if existing_review_id is None and insert_review(cursor, vendor_id, user_id, form) is None:
+                    abort(404)
+                connection.commit()
         except (MySQLError, RuntimeError) as exc:
             current_app.logger.error("Could not post review for vendor %d: %s", vendor_id, exc)
             return render_vendor(vendor_id, form=form, review_error="Could not post your review. Try again.", status=503)
-        if review_id is None:
-            abort(404)
+        if existing_review_id is not None:
+            return render_vendor(vendor_id, review_error="You already reviewed this vendor.", status=409)
         return redirect(url_for("vendors.show", vendor_id=vendor_id, review_notice="posted", _anchor="reviews"), 303)
 
     @detail.post("/vendors/<int:vendor_id>/reviews/<int:review_id>/edit")

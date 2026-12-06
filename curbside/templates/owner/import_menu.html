@@ -1,0 +1,49 @@
+{% extends "owner/base.html" %}
+{% from "owner/macros.html" import csrf %}
+{% block title %}Import menu items{% endblock %}
+{% block content %}
+  <p class="crumbs"><a href="{{ url_for('owner.dashboard', vendor_id=vendor.vendor_id, _anchor='menu') }}">Back to menu</a></p>
+  <div class="page-heading">
+    <div>
+      <h1>Import menu items</h1>
+      <p class="heading-meta">{{ vendor.name }}</p>
+    </div>
+  </div>
+  {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+  {% if items %}
+    <section class="panel" aria-labelledby="preview-title">
+      <h2 id="preview-title">Preview</h2>
+      <p class="hint">{{ items|length }} {{ 'item' if items|length == 1 else 'items' }} ready to import. {% if items|length > 10 %}Showing the first 10.{% endif %}</p>
+      <ul class="import-preview">
+        {% for item in items[:10] %}
+          <li>
+            <span><strong>{{ item.item_name }}</strong>{% if item.category %} · {{ item.category }}{% endif %}</span>
+            <span>${{ item.price }} · {{ availability_options[item.availability_status] }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <form method="post" class="form-actions">
+        {{ csrf(owner_csrf) }}
+        <input type="hidden" name="payload" value="{{ payload }}">
+        <button type="submit" name="action" value="confirm">Import {{ items|length }} {{ 'item' if items|length == 1 else 'items' }}</button>
+        <a href="{{ url_for('owner.import_menu', vendor_id=vendor.vendor_id) }}">Choose a different file</a>
+      </form>
+    </section>
+  {% else %}
+    <section class="panel" aria-labelledby="upload-title">
+      <h2 id="upload-title">Choose a CSV file</h2>
+      <p class="hint" id="csv-help">UTF-8 CSV, up to 100 items and 64 KB. This adds new items. To update an existing item, edit it in the menu.</p>
+      <p>Required columns: <code>item_name</code>, <code>price</code>.</p>
+      <p>Optional columns: <code>description</code>, <code>category</code>, <code>availability_status</code>, <code>photo_url</code>.</p>
+      <pre class="csv-example">item_name,price,category
+Loaded Fries,8.50,Sides</pre>
+      <form method="post" enctype="multipart/form-data">
+        {{ csrf(owner_csrf) }}
+        <label class="field">CSV file
+          <input name="menu_csv" type="file" accept=".csv,text/csv" aria-describedby="csv-help" required>
+        </label>
+        <div class="form-actions"><button type="submit" name="action" value="preview">Preview import</button></div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

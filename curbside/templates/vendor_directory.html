@@ -39,11 +39,19 @@
             </select>
           </label>
           <label class="select">
+            <span class="sr-only">City</span>
+            <select name="city">
+              <option value="">All cities</option>
+              {% for city in cities %}<option value="{{ city }}" {% if city == filters.city %}selected{% endif %}>{{ city }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="select">
             <span class="sr-only">Sort vendors</span>
             <select name="sort">
               <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Sort: Rating</option>
               <option value="name" {% if filters.sort == 'name' %}selected{% endif %}>Sort: Name</option>
               <option value="reviews" {% if filters.sort == 'reviews' %}selected{% endif %}>Sort: Reviews</option>
+              <option value="distance" {% if filters.sort == 'distance' %}selected{% endif %}>Sort: Distance</option>
             </select>
           </label>
           <button type="submit">Search</button>
@@ -54,7 +62,10 @@
             {% if filters.q %}<span class="filter-chip">{{ filters.q }}</span>{% endif %}
             {% if filters.cuisine %}<span class="filter-chip">{{ filters.cuisine }}</span>{% endif %}
             {% if filters.type in types %}<span class="filter-chip">{{ types[filters.type] }}</span>{% endif %}
-            {% if filters.q or filters.cuisine or filters.type or filters.sort != 'rating' %}<a href="{{ url_for('vendor_directory') }}">Clear filters</a>{% endif %}
+            {% if filters.city %}<span class="filter-chip">{{ filters.city }}</span>{% endif %}
+            {% if filters.sort == 'distance' %}<span class="filter-chip">From Charlottesville, VA</span>{% endif %}
+            {% if filters.q or filters.cuisine or filters.type or filters.city or filters.sort != 'rating' %}<a href="{{ url_for('vendor_directory') }}">Clear filters</a>{% endif %}
+            {% if vendors %}<a class="export-link" href="{{ url_for('export_directory', **filters) }}">Export results</a>{% endif %}
           </div>
         {% endif %}
       </div>
@@ -83,6 +94,9 @@
               {% else %}<p class="review-count">No reviews yet</p>{% endif %}
               {% if vendor.cuisines or vendor.location %}
                 <p class="details">{{ vendor.cuisines }}{% if vendor.cuisines and vendor.location %} <span aria-hidden="true">·</span> {% endif %}{{ vendor.location }}</p>
+              {% endif %}
+              {% if filters.sort == 'distance' and vendor.distance_miles is not none %}
+                <p class="details">{{ '%.1f'|format(vendor.distance_miles) }} mi</p>
               {% endif %}
             </div>
           </article>

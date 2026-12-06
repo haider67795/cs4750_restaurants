@@ -5,14 +5,16 @@ from secrets import token_urlsafe
 from urllib.parse import urlsplit
 
 import bcrypt
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
-from pymysql import IntegrityError
+from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
+from pymysql import IntegrityError, MySQLError
+
+from vendor_forms import signed_in_user
 
 CSRF_KEY = "auth_csrf_token"
 MIN_PASSWORD_LENGTH = 8
 MAX_DISPLAY_NAME = 100
 MAX_EMAIL = 255
-MAX_PASSWORD_LENGTH = 200
+MAX_PASSWORD_BYTES = 72
 
 # Imported vendor-contact rows carry this marker instead of a usable hash.
 NO_LOGIN_MARKER = "!IMPORTED_NO_LOGIN!"
@@ -20,6 +22,7 @@ NO_LOGIN_MARKER = "!IMPORTED_NO_LOGIN!"
 # One message for a missing account and a bad password, so the form cannot be
 # used to discover which email addresses are registered.
 SIGN_IN_FAILED = "Email or password is incorrect."
+AUTH_UNAVAILABLE = "Account services are temporarily unavailable. Try again in a moment."
 
 INSERT_USER_SQL = """
 INSERT INTO `User` (display_name, email, password_hash, joined_at)
@@ -74,8 +77,10 @@ def read_register_form():
         error = f"Enter a display name of {MAX_DISPLAY_NAME} characters or fewer."
     elif "@" not in form["email"] or len(form["email"]) > MAX_EMAIL:
         error = "Enter a valid email address."
-    elif not MIN_PASSWORD_LENGTH <= len(form["password"]) <= MAX_PASSWORD_LENGTH:
-        error = f"Use a password between {MIN_PASSWORD_LENGTH} and {MAX_PASSWORD_LENGTH} characters."
+    elif len(form["password"]) < MIN_PASSWORD_LENGTH:
+        error = f"Use at least {MIN_PASSWORD_LENGTH} characters."
+    elif len(form["password"].encode("utf-8")) > MAX_PASSWORD_BYTES:
+        error = "That password is too long. Try a shorter one."
     return form, error
 
 
@@ -107,11 +112,16 @@ def create_auth_blueprint(connect_database):
     @auth.app_context_processor
     def auth_context():
         """Expose sign-in state and a CSRF token to every template."""
-        user_id = session.get("user_id")
         return {
-            "current_user_id": user_id if type(user_id) is int and user_id > 0 else None,
+            "current_user_id": signed_in_user(),
             "auth_csrf_token": auth_form_token(),
         }
+
+    @auth.before_request
+    def redirect_signed_in_user():
+        if request.endpoint != "auth.logout" and signed_in_user() is not None:
+            return redirect(url_for("vendor_directory"), 303)
+        return None
 
     def show_register(form=None, error=None, status=200):
         return render_template(
@@ -119,6 +129,7 @@ def create_auth_blueprint(connect_database):
             form=form or {"display_name": "", "email": ""},
             error=error,
             auth_csrf=auth_form_token(),
+            min_password_length=MIN_PASSWORD_LENGTH,
         ), status
 
     def show_login(form=None, error=None, status=200, next_url=None):
@@ -147,9 +158,11 @@ def create_auth_blueprint(connect_database):
             with connect_database() as connection, connection.cursor() as cursor:
                 cursor.execute(INSERT_USER_SQL, (form["display_name"], form["email"], hashed))
                 user_id = cursor.lastrowid
-        except IntegrityError:
-            # The UNIQUE index on User.email rejected a duplicate.
-            return show_register(form, "That email is already registered.", 400)
+        except (MySQLError, RuntimeError) as error:
+            if isinstance(error, IntegrityError) and error.args[:1] == (1062,):
+                return show_register(form, "That email is already registered.", 400)
+            current_app.logger.error("Signup database error: %s", type(error).__name__)
+            return show_register(form, AUTH_UNAVAILABLE, 503)
 
         start_session(user_id)
         return redirect(url_for("vendor_directory"))
@@ -166,9 +179,13 @@ def create_auth_blueprint(connect_database):
         if not form["email"] or not form["password"]:
             return show_login(form, SIGN_IN_FAILED, 400, next_url)
 
-        with connect_database() as connection, connection.cursor() as cursor:
-            cursor.execute(FIND_USER_SQL, (form["email"],))
-            row = cursor.fetchone()
+        try:
+            with connect_database() as connection, connection.cursor() as cursor:
+                cursor.execute(FIND_USER_SQL, (form["email"],))
+                row = cursor.fetchone()
+        except (MySQLError, RuntimeError) as error:
+            current_app.logger.error("Sign-in database error: %s", type(error).__name__)
+            return show_login(form, AUTH_UNAVAILABLE, 503, next_url)
 
         if row is None or not password_matches(form["password"], row["password_hash"]):
             return show_login(form, SIGN_IN_FAILED, 401, next_url)

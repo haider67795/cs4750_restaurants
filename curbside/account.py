@@ -8,7 +8,7 @@ Writes also need the form's CSRF token.
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from pymysql import MySQLError
 
-from exports import EXPORT_FORMATS, rows_download
+from data_exports import EXPORT_FORMATS, download_export
 from reviews import delete_review
 from vendor_forms import require_vendor_submission, signed_in_user, vendor_form_token
 
@@ -132,6 +132,6 @@ def create_account_blueprint(connect_database, type_label):
         except (MySQLError, RuntimeError) as error:
             current_app.logger.error("Could not export %s for user %d: %s", dataset, user_id, error)
             abort(503, description="Could not prepare your download. Try again.")
-        return rows_download(rows, EXPORT_FIELDS[dataset], f"curbside-my-{dataset}", fmt)
+        return download_export(f"curbside-my-{dataset}", {dataset: (EXPORT_FIELDS[dataset], rows)}, fmt)
 
     return account
