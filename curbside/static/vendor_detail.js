@@ -25,6 +25,12 @@ if (gallery) {
   });
 }
 
+for (const photo of document.querySelectorAll('.menu-thumbnail')) {
+  const hideBrokenPhoto = () => photo.remove();
+  photo.addEventListener('error', hideBrokenPhoto, { once: true });
+  if (photo.complete && photo.naturalWidth === 0) hideBrokenPhoto();
+}
+
 for (const form of document.querySelectorAll('[data-delete-review]')) {
   form.addEventListener('submit', event => {
     if (!window.confirm('Delete your review?')) event.preventDefault();

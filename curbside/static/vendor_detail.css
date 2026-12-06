@@ -39,6 +39,8 @@
 .section-note { margin: .5rem 0 .9rem; color: var(--muted); }
 .menu-list { list-style: none; margin: .6rem 0 0; padding: 0; }
 .menu-item { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-bottom: 1px solid var(--line); padding: .8rem 0; }
+.menu-item > div { flex: 1; min-width: 0; }
+.menu-thumbnail { align-self: flex-start; width: 3.75rem; aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
 .menu-item h3, .review-byline h3 { margin: 0; font-size: 1rem; }
 .menu-item p { color: var(--muted); margin: .28rem 0 0; line-height: 1.45; }
 .menu-price { flex-shrink: 0; font-variant-numeric: tabular-nums; }

@@ -45,10 +45,10 @@
       <article class="detail-main">
         <div class="detail-hero" data-gallery>
           {% for photo in vendor.photos %}
-            <img src="{{ photo }}" alt="Community photo of {{ vendor.name }}" referrerpolicy="no-referrer" {% if not loop.first %}hidden loading="lazy"{% endif %}>
+            <img src="{{ photo }}" alt="Photo from {{ vendor.name }}’s listing" referrerpolicy="no-referrer" {% if not loop.first %}hidden loading="lazy"{% endif %}>
           {% endfor %}
           {% if vendor.photos|length > 1 %}
-            <div class="gallery-dots" role="group" aria-label="Community photos" hidden>
+            <div class="gallery-dots" role="group" aria-label="Vendor photos" hidden>
               {% for photo in vendor.photos %}
                 <button type="button" aria-label="Show photo {{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>
               {% endfor %}
@@ -96,6 +96,9 @@
             <ul class="menu-list">
               {% for item in vendor.menu %}
                 <li class="menu-item">
+                  {% if item.photo_url %}
+                    <img class="menu-thumbnail" src="{{ item.photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                  {% endif %}
                   <div>
                     <h3>{{ item.item_name.removeprefix('[DEMO] ') }}</h3>
                     {% if item.description %}<p>{{ item.description }}</p>{% endif %}
@@ -192,7 +195,8 @@
               <div class="review-byline">
                 <h3>{{ review.display_name }}</h3>
                 {{ star_line(review.rating) }}<span class="sr-only">{{ review.rating }} out of 5</span>
-                <time datetime="{{ review.created_at.date().isoformat() }}">{{ review.created_at|calendar_date }}</time>
+                {% set reviewed_at = review.created_epoch|review_eastern_time %}
+                <time datetime="{{ reviewed_at.isoformat() }}">{{ reviewed_at|calendar_date }}</time>
               </div>
               {% if review.review_text %}<p>{{ review.review_text }}</p>{% endif %}
               {% if review.author_user_id == user_id %}

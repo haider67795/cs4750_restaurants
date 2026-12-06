@@ -107,7 +107,7 @@ FROM FoodPermit WHERE vendor_id = %s ORDER BY expiration_date DESC, permit_id
 
 # Milestone 2 query 22: reviews of a vendor, visible only to its managers.
 OWNER_REVIEWS_SQL = """
-SELECT u.display_name, r.rating, r.review_text, r.created_at
+SELECT u.display_name, r.rating, r.review_text, UNIX_TIMESTAMP(r.created_at) AS created_epoch
 FROM Review r
 JOIN Manages m ON m.vendor_id = r.vendor_id AND m.user_id = %s
 JOIN `User` u ON u.user_id = r.author_user_id
