@@ -12,6 +12,12 @@ app = Flask(__name__)
 # One stable signing key for session cookies. Without it Flask refuses sessions,
 # and a key that changes on restart would sign everyone out.
 app.secret_key = os.environ.get("SECRET_KEY") or ""
+if not app.secret_key:
+    # Fall back to a per-process key so pages still load; sessions reset on restart.
+    import secrets
+
+    app.secret_key = secrets.token_hex(32)
+    app.logger.warning("SECRET_KEY is not set; using a temporary key. Set it in .env to keep users signed in.")
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -149,6 +155,10 @@ app.register_blueprint(create_owner_blueprint(connect_database))
 from auth import create_auth_blueprint  # register, sign in, sign out
 
 app.register_blueprint(create_auth_blueprint(connect_database))
+
+from account import create_account_blueprint  # my account: favorites and reviews
+
+app.register_blueprint(create_account_blueprint(connect_database, type_label))
 
 
 
