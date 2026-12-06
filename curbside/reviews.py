@@ -30,6 +30,16 @@ def owned_review(cursor, review_id, vendor_id, user_id, *, lock=False):
     return cursor.fetchone()
 
 
+def latest_user_review_id(cursor, vendor_id, user_id):
+    cursor.execute(
+        "SELECT review_id FROM Review WHERE vendor_id = %s AND author_user_id = %s "
+        "ORDER BY created_at DESC, review_id DESC LIMIT 1",
+        (vendor_id, user_id),
+    )
+    review = cursor.fetchone()
+    return review["review_id"] if review is not None else None
+
+
 def insert_review(cursor, vendor_id, user_id, form):
     cursor.execute(
         """

@@ -25,7 +25,7 @@ button, input, select { font: inherit; }
 .wordmark span { color: var(--rust); }
 .discovery { padding: 2.25rem 0 1.6rem; border-bottom: 1px solid var(--line); background: #fbf8f3; }
 h1 { margin: 0 0 1.45rem; font-size: clamp(2rem, 4vw, 3.2rem); letter-spacing: -.065em; line-height: 1.05; }
-.filters { display: grid; grid-template-columns: minmax(13rem, 1fr) repeat(4, auto); gap: .75rem; align-items: stretch; }
+.filters { display: grid; grid-template-columns: minmax(13rem, 1fr) repeat(4, minmax(0, max-content)) auto; gap: .75rem; align-items: stretch; }
 .search, .select { position: relative; min-width: 0; }
 .search input, .select select, button { min-height: 3.5rem; border: 1px solid var(--line); border-radius: 99rem; }
 .search input { width: 100%; background: var(--cream); border-color: #534941; padding: .75rem 1.1rem .75rem 2.7rem; color: var(--ink); }
@@ -40,6 +40,7 @@ button:hover { background: var(--rust-dark); }
 .result-count { font-family: ui-monospace, monospace; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-size: .88rem; }
 .filter-chip { border-radius: 99rem; background: #f4e4db; color: var(--rust-dark); padding: .3rem .75rem; font-size: .9rem; max-width: 100%; overflow-wrap: anywhere; }
 .result-bar a { font-size: .9rem; text-underline-offset: .2em; }
+.result-bar .export-link { margin-inline-start: auto; font-weight: 650; }
 .results { padding-block: 2rem 3rem; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
 .vendor { border: 1px solid var(--line); border-radius: 1.1rem; overflow: hidden; background: white; }
@@ -68,8 +69,12 @@ button:hover { background: var(--rust-dark); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 68rem) {
-  .filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .select select { min-width: 0; }
   .search { grid-column: 1 / -1; }
+}
+@media (max-width: 44rem) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 52rem) {
   .shell { width: calc(100% - 2.5rem); }
@@ -77,8 +82,7 @@ button:hover { background: var(--rust-dark); }
 }
 @media (max-width: 36rem) {
   .shell { width: calc(100% - 2rem); }
-  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
-  .select select { min-width: 0; }
+  .filters { gap: .6rem; }
   .masthead-inner { min-height: 3.65rem; }
   .discovery { padding-top: 1.5rem; }
   .results { padding-top: 1.25rem; }

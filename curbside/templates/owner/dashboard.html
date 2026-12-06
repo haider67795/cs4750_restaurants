@@ -19,7 +19,10 @@
         {% if summary.total %}{{ '%.1f'|format(summary.average) }} ★ from {{ summary.total }} {{ 'review' if summary.total == 1 else 'reviews' }}{% else %}No reviews yet{% endif %}
       </p>
     </div>
-    {% if listed %}<a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">View public page</a>{% endif %}
+    <div class="heading-actions">
+      {% if listed %}<a class="button-link button-quiet" href="{{ url_for('vendors.show', vendor_id=vendor.vendor_id) }}">View public page</a>{% endif %}
+      <a class="button-link" href="{{ url_for('owner.export_vendor', vendor_id=vendor.vendor_id) }}">Export records</a>
+    </div>
   </div>
 
   <nav class="section-tabs" aria-label="Sections">
@@ -71,7 +74,10 @@
 
   {# --------------------------------------------------------------- menu #}
   <section class="panel" id="menu" aria-labelledby="menu-title">
-    <h2 id="menu-title">Menu</h2>
+    <div class="menu-section-header">
+      <h2 id="menu-title">Menu</h2>
+      <a class="button-link button-quiet" href="{{ url_for('owner.import_menu', vendor_id=vendor.vendor_id) }}">Import menu CSV</a>
+    </div>
     {% for item in menu %}
       <details class="row-editor">
         <summary>
@@ -200,7 +206,8 @@
     <h2 id="reviews-title">Latest reviews</h2>
     {% for review in reviews %}
       <article class="owner-review">
-        <p class="row-title">{{ review.display_name }} <span class="row-sub">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }} · {{ review.created_at.strftime('%b ') ~ review.created_at.day ~ review.created_at.strftime(', %Y') }}</span></p>
+        {% set reviewed_at = review.created_epoch|review_eastern_time %}
+        <p class="row-title">{{ review.display_name }} <span class="row-sub">{{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }} · <time datetime="{{ reviewed_at.isoformat() }}">{{ reviewed_at|calendar_date }}</time></span></p>
         <p>{{ review.review_text|truncate(280) }}</p>
       </article>
     {% else %}

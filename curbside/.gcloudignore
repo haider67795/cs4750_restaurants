@@ -1,0 +1,12 @@
+.gcloudignore
+.git
+.gitignore
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+*.pem
+*.key
+/dev_login.py
+/templates/dev_badge.html
