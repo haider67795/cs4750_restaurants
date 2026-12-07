@@ -390,9 +390,9 @@ We signed in to the live database as each account and ran commands it should not
 be allowed to run. MySQL refused every one, and each test ran inside a
 transaction that was rolled back.
 
-![`curbside_app` cannot create a table, delete a vendor, or move a review to another vendor](./Screenshots/denied_app.png){width=100% fig-pos="H"}
+![`curbside_app` cannot create a table, delete a vendor, or move a review to another vendor](./media/Final_Check/denied_app.png){width=100% fig-pos="H"}
 
-![`curbside_developer` cannot read password hashes or delete a review](./Screenshots/denied_dev.png){width=100% fig-pos="H"}
+![`curbside_developer` cannot read password hashes or delete a review](./media/Final_Check/denied_dev.png){width=100% fig-pos="H"}
 
 \newpage
 
