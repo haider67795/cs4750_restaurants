@@ -24,3 +24,15 @@ desktop.ini
 # Quarto render output (the committed PDFs are kept)
 *_files/
 .quarto/
+/*.tex
+/*.log
+/*.aux
+/*.out
+/*.toc
+/*.fls
+/*.fdb_latexmk
+/*.synctex.gz
+/*.html
+
+# Local SQL reference notes (not submitted)
+final_project_sql.md

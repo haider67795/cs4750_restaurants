@@ -194,8 +194,6 @@ Photo, Review and MenuItem each store a `vendor_id`, and the link tables ReviewP
 
 Owner changes run in one transaction through `save()` in `owner.py`. If a trigger (MySQL error 1644) or a CHECK constraint (error 3819) rejects the change, the transaction rolls back and the dashboard shows the database's message.
 
-![The owner dashboard showing a change rejected by the database](./media/Final_Check/rejected_change.png){width="100%" fig-pos="H"}
-
 \newpage
 
 # Part 3: Database Security at the Database Level
