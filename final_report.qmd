@@ -71,7 +71,7 @@ MenuItemPhoto($\underline{\text{photo\_id}}$, menu_item_id)
 
 ## Where the Database Is Hosted
 
-Our database, `restaurants`, runs on Google Cloud SQL for MySQL `8.4.13-google` at `136.70.83.143` (instance `cs4750-restaurants-v2`, region `us-east4`). Connections require TLS, and all 16 tables use InnoDB. These screenshots show `DESC` and the row count for each table.
+Our database, `restaurants`, runs on Google Cloud SQL for MySQL `8.4.13-google` at `136.70.83.143` (instance `cs4750-restaurants-v2`, region `us-east4`). Our connections to the database use TLS, and all 16 tables use InnoDB. These screenshots show `DESC` and the row count for each table.
 
 ### User
 
@@ -188,7 +188,7 @@ Photo, Review and MenuItem each store a `vendor_id`, and the link tables ReviewP
 | `check_menuitemphoto_insert` | An owner adds a menu item with a photo link, or adds a photo while editing an item. `add_menu_photo()` in `owner.py` inserts the photo under the vendor, then the MenuItemPhoto link, and the trigger confirms they match. |
 | `check_menuitem_vendor_update` | Every menu item edit. The edit never changes `vendor_id`, so it passes; the trigger blocks any update that would move an item away from its photo. |
 | `check_review_vendor_update` | Every review edit, for the same reason. |
-| `check_reviewphoto_insert`, `check_reviewphoto_update`, `check_menuitemphoto_update`, `check_photo_vendor_update` | Curbside shows the 157 imported review photos on vendor pages but has no screen that re-links or moves photos, and `curbside_app` cannot update Photo. These triggers protect the existing links from bad writes by any account, including developers. |
+| `check_reviewphoto_insert`, `check_reviewphoto_update`, `check_menuitemphoto_update`, `check_photo_vendor_update` | Curbside shows the imported review photos on vendor pages but has no screen that re-links or moves photos, and `curbside_app` cannot update Photo. These triggers protect the existing links from bad writes by any account, including developers. |
 
 ### Handling Rejections in the App
 
