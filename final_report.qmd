@@ -71,26 +71,23 @@ MenuItemPhoto($\underline{\text{photo\_id}}$, menu_item_id)
 
 ## Where the Database Is Hosted
 
-Our database, `restaurants`, runs on Google Cloud SQL for MySQL `8.4.13-google`
-at `136.70.83.143` (instance `cs4750-restaurants-v2`, region `us-east4`).
-Connections require TLS, and all 16 tables use InnoDB. These screenshots show
-`DESC` and the row count for each table.
+Our database, `restaurants`, runs on Google Cloud SQL for MySQL `8.4.13-google` at `136.70.83.143` (instance `cs4750-restaurants-v2`, region `us-east4`). Connections require TLS, and all 16 tables use InnoDB. These screenshots show `DESC` and the row count for each table.
 
 ### User
 
-![User table structure and row count](./media/milestone2/user_schema_count.png){width=100% fig-pos="H"}
+![User table structure and row count](./media/milestone2/user_schema_count.png){width="100%" fig-pos="H"}
 
 ### Vendor
 
-![Vendor table structure and row count](./media/milestone2/vendor_schema_count.png){width=100% fig-pos="H"}
+![Vendor table structure and row count](./media/milestone2/vendor_schema_count.png){width="100%" fig-pos="H"}
 
 ### Cuisine
 
-![Cuisine table structure and row count](./media/milestone2/cuisine_schema_count.png){width=100% fig-pos="H"}
+![Cuisine table structure and row count](./media/milestone2/cuisine_schema_count.png){width="100%" fig-pos="H"}
 
 ### Location
 
-![Location table structure and row count](./media/milestone2/location_schema_count.png){width=100% fig-pos="H"}
+![Location table structure and row count](./media/milestone2/location_schema_count.png){width="100%" fig-pos="H"}
 
 ### OperatingHours
 
@@ -98,7 +95,7 @@ Connections require TLS, and all 16 tables use InnoDB. These screenshots show
 \begin{landscape}
 ```
 
-![OperatingHours table structure and row count](./media/milestone2/operating_hours_schema_count.png){width=100% fig-pos="H"}
+![OperatingHours table structure and row count](./media/milestone2/operating_hours_schema_count.png){width="100%" fig-pos="H"}
 
 ```{=latex}
 \end{landscape}
@@ -106,56 +103,54 @@ Connections require TLS, and all 16 tables use InnoDB. These screenshots show
 
 ### OperatingStop
 
-![OperatingStop table structure and row count](./media/milestone2/operating_stop_schema_count.png){width=100% fig-pos="H"}
+![OperatingStop table structure and row count](./media/milestone2/operating_stop_schema_count.png){width="100%" fig-pos="H"}
 
 ### MenuItem
 
-![MenuItem table structure and row count](./media/milestone2/menu_item_schema_count.png){width=100% fig-pos="H"}
+![MenuItem table structure and row count](./media/milestone2/menu_item_schema_count.png){width="100%" fig-pos="H"}
 
 ### Review
 
-![Review table structure and row count](./media/milestone2/review_schema_count.png){width=100% fig-pos="H"}
+![Review table structure and row count](./media/milestone2/review_schema_count.png){width="100%" fig-pos="H"}
 
 ### Photo
 
-![Photo table structure and row count](./media/milestone2/photo_schema_count.png){width=100% fig-pos="H"}
+![Photo table structure and row count](./media/milestone2/photo_schema_count.png){width="100%" fig-pos="H"}
 
 ### FoodPermit
 
-![FoodPermit table structure and row count](./media/milestone2/food_permit_schema_count.png){width=100% fig-pos="H"}
+![FoodPermit table structure and row count](./media/milestone2/food_permit_schema_count.png){width="100%" fig-pos="H"}
 
 ### Manages
 
-![Manages table structure and row count](./media/milestone2/manages_schema_count.png){width=100% fig-pos="H"}
+![Manages table structure and row count](./media/milestone2/manages_schema_count.png){width="100%" fig-pos="H"}
 
 ### Favorites
 
-![Favorites table structure and row count](./media/milestone2/favorites_schema_count.png){width=100% fig-pos="H"}
+![Favorites table structure and row count](./media/milestone2/favorites_schema_count.png){width="100%" fig-pos="H"}
 
 ### VendorCuisine
 
-![VendorCuisine table structure and row count](./media/milestone2/vendor_cuisine_schema_count.png){width=100% fig-pos="H"}
+![VendorCuisine table structure and row count](./media/milestone2/vendor_cuisine_schema_count.png){width="100%" fig-pos="H"}
 
 ### VendorBase
 
-![VendorBase table structure and row count](./media/milestone2/vendor_base_schema_count.png){width=100% fig-pos="H"}
+![VendorBase table structure and row count](./media/milestone2/vendor_base_schema_count.png){width="100%" fig-pos="H"}
 
 ### ReviewPhoto
 
-![ReviewPhoto table structure and row count](./media/milestone2/review_photo_schema_count.png){width=100% fig-pos="H"}
+![ReviewPhoto table structure and row count](./media/milestone2/review_photo_schema_count.png){width="100%" fig-pos="H"}
 
 ### MenuItemPhoto
 
-![MenuItemPhoto table structure and row count](./media/milestone2/menu_item_photo_schema_count.png){width=100% fig-pos="H"}
+![MenuItemPhoto table structure and row count](./media/milestone2/menu_item_photo_schema_count.png){width="100%" fig-pos="H"}
 
 ## Where the App Is Hosted
 
-Our app, Curbside, is hosted on Google Cloud Run in the `us-east4` region.
-Because the app and the database are both on GCP, every user of the live app
-shares the same database.
+Our app, Curbside, is hosted on Google Cloud Run in the `us-east4` region. Because the app and the database are both on GCP, every user of the live app shares the same database.
 
 | Part | What we used |
-|---|---|
+|------------------------------------|------------------------------------|
 | Language and framework | Python 3, Flask 3.1.3 |
 | Web server | Gunicorn 27.0.1 |
 | Database driver | PyMySQL 1.2.4 |
@@ -166,44 +161,30 @@ shares the same database.
 
 ## Deploying and Running the Project
 
-Open <https://curbside-626638933293.us-east4.run.app/>. No further setup is
-needed: create an account, then open **My vendors** and create a listing to try
-the owner tools. Running the project locally is possible, but we are not
-providing the keys needed to do so.
+Open <https://curbside-626638933293.us-east4.run.app/>. No further setup is needed: create an account, then open **My vendors** and create a listing to try the owner tools. Running the project locally is possible, but we are not providing the keys needed to do so.
 
 ## Advanced SQL in the App
 
-Curbside relies on two advanced SQL features: six CHECK constraints and seven
-triggers. The app validates the same rules in its forms first, so users get a
-clear message. The database rules are the backstop: they also stop bad writes,
-whether from a bug, a forged request, or even a developer account.
+Curbside relies on two advanced SQL features: six CHECK constraints and seven triggers. The app validates the same rules in its forms first, so users get a clear message. The database rules are the backstop: they also stop bad writes, whether from a bug, a forged request, or even a developer account.
 
 ### CHECK Constraints
 
 | Constraint | Rule | Feature | Code |
-|---|---|---|---|
+|------------------|------------------|------------------|------------------|
 | `chk_rating` (Review) | Rating is between 1 and 5 | Post or edit a review | `reviews.py`: `insert_review()`, `update_review()` |
 | `chk_price` (MenuItem) | Price is not negative | Add or edit a menu item; CSV menu import | `owner.py`: `insert_menu_item()`, `update_menu_item()`, `import_menu()` |
 | `chk_latitude`, `chk_longitude` (Location) | Coordinates are in a valid range | Create a listing, change its address, add a stop at a new location | `owner.py`: `insert_location()` |
 | `chk_sched_order` (OperatingStop) | Scheduled end is after scheduled start | Schedule or reschedule a stop | `owner.py`: `add_stop()`, `update_stop()` |
 | `chk_actual_order` (OperatingStop) | Actual end is NULL, or actual start exists and comes before it | Mark a stop completed or reopen it | `owner.py`: `update_stop()` |
 
-These constraints protect the columns that other features compute from. The
-directory's star ratings and its "rating" and "reviews" sorts average the Review
-rows, so one out-of-range rating would skew every rating. The distance sort runs
-`ST_Distance_Sphere` on coordinates. The city filter and the "nearest current
-stop" logic compare stop times with the current time, so a stop that ended before
-it started would appear in the wrong search.
+These constraints protect the columns that other features compute from. The directory's star ratings and its "rating" and "reviews" sorts average the Review rows, so one out-of-range rating would skew every rating. The distance sort runs `ST_Distance_Sphere` on coordinates. The city filter and the "nearest current stop" logic compare stop times with the current time, so a stop that ended before it started would appear in the wrong search.
 
 ### Triggers
 
-Photo, Review and MenuItem each store a `vendor_id`, and the link tables
-ReviewPhoto and MenuItemPhoto connect photos to reviews and menu items. Foreign
-keys check that both records exist, but not that they belong to the same vendor,
-so seven triggers enforce that rule.
+Photo, Review and MenuItem each store a `vendor_id`, and the link tables ReviewPhoto and MenuItemPhoto connect photos to reviews and menu items. Foreign keys check that both records exist, but not that they belong to the same vendor, so seven triggers enforce that rule.
 
 | Trigger | When it runs in Curbside |
-|---|---|
+|------------------------------------|------------------------------------|
 | `check_menuitemphoto_insert` | An owner adds a menu item with a photo link, or adds a photo while editing an item. `add_menu_photo()` in `owner.py` inserts the photo under the vendor, then the MenuItemPhoto link, and the trigger confirms they match. |
 | `check_menuitem_vendor_update` | Every menu item edit. The edit never changes `vendor_id`, so it passes; the trigger blocks any update that would move an item away from its photo. |
 | `check_review_vendor_update` | Every review edit, for the same reason. |
@@ -211,68 +192,48 @@ so seven triggers enforce that rule.
 
 ### Handling Rejections in the App
 
-Owner changes run in one transaction through `save()` in `owner.py`. If a trigger
-(MySQL error 1644) or a CHECK constraint (error 3819) rejects the change, the
-transaction rolls back and the dashboard shows the database's message.
+Owner changes run in one transaction through `save()` in `owner.py`. If a trigger (MySQL error 1644) or a CHECK constraint (error 3819) rejects the change, the transaction rolls back and the dashboard shows the database's message.
 
-![The owner dashboard showing a change rejected by the database](./Screenshots/rejected_change.png){width=100% fig-pos="H"}
+![The owner dashboard showing a change rejected by the database](./media/Final_Check/rejected_change.png){width="100%" fig-pos="H"}
 
 \newpage
 
 # Part 3: Database Security at the Database Level
 
-We set database-level security for both developers and end users. Neither group
-uses `root`: the Cloud SQL administrator account is kept for setup scripts and
-schema changes. Developers share one limited account, and end users reach the
-database only through the app's account, `curbside_app`.
+We set database-level security for both developers and end users. Neither group uses `root`: the Cloud SQL administrator account is kept for setup scripts and schema changes. Developers share one limited account, and end users reach the database only through the app's account, `curbside_app`.
 
 | Account | Used by | Access |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | `root` | Cloud SQL administrator | Setup only: runs the scripts and changes tables and triggers |
 | `curbside_developer` (role `curbside_dev`) | The four team members | Reads and changes rows in all 16 tables; on `User`, sees and corrects only display names and emails |
 | `curbside_app` | The Flask app, for every end user | Only the tables, operations and columns the app's features need |
 
 ## Developers
 
-The `curbside_dev` role gets SELECT, INSERT, UPDATE and DELETE table by table
-instead of on `restaurants.*`, so that `User` can be limited to single columns.
-Developers can fix data, but they cannot:
+The `curbside_dev` role gets SELECT, INSERT, UPDATE and DELETE table by table instead of on `restaurants.*`, so that `User` can be limited to single columns. Developers can fix data, but they cannot:
 
 - create, alter or drop tables or triggers;
 - create users or grant privileges (the role has no `GRANT OPTION`);
-- read or set `password_hash`, or create or delete accounts, because accounts are
-  created through the app, which hashes the password;
-- delete customer reviews, because a `REVOKE` removes that privilege after the
-  grants. A review should be removed through the app, which also deletes its
-  photo links;
+- read or set `password_hash`, or create or delete accounts, because accounts are created through the app, which hashes the password;
+- delete customer reviews, because a `REVOKE` removes that privilege after the grants. A review should be removed through the app, which also deletes its photo links;
 - reach any database other than `restaurants`.
 
-The team shares `curbside_developer`. MySQL generates its password
-(`IDENTIFIED BY RANDOM PASSWORD`), and `curbside_dev` is its default role.
+The team shares `curbside_developer`. MySQL generates its password (`IDENTIFIED BY RANDOM PASSWORD`), and `curbside_dev` is its default role.
 
 ## End Users
 
-End users never get MySQL accounts. The app connects as `curbside_app`, which
-was created first and had its default Cloud SQL administrator role removed before
-these grants were run. Many of its grants name single columns:
+End users never get MySQL accounts. The app connects as `curbside_app`, which was created first and had its default Cloud SQL administrator role removed before these grants were run. Many of its grants name single columns:
 
-- `UPDATE` covers only the columns users can edit. A Vendor update cannot change
-  `vendor_id`, `created_at` or `submitted_by_user_id`. A Review update can change
-  only `rating`, `review_text` and `updated_at`, so a review cannot be moved to
-  another vendor or author.
-- There is no `DELETE` on `User`, `Vendor`, `Location`, `VendorBase`, `Manages`,
-  `OperatingStop` or `FoodPermit`. A listing is taken down by setting
-  `listing_status` to `inactive`, which keeps its history.
-- `Cuisine` is read-only. `Manages` is insert-only and is used only when a
-  signed-in user creates a vendor and becomes its owner.
+- `UPDATE` covers only the columns users can edit. A Vendor update cannot change `vendor_id`, `created_at` or `submitted_by_user_id`. A Review update can change only `rating`, `review_text` and `updated_at`, so a review cannot be moved to another vendor or author.
+- There is no `DELETE` on `User`, `Vendor`, `Location`, `VendorBase`, `Manages`, `OperatingStop` or `FoodPermit`. A listing is taken down by setting `listing_status` to `inactive`, which keeps its history.
+- `Cuisine` is read-only. `Manages` is insert-only and is used only when a signed-in user creates a vendor and becomes its owner.
 - The account has no schema privileges and cannot grant privileges to anyone.
 
-Because every end user shares this account, the app decides which user may change
-which row, for example that only a vendor's owner may edit it (Part 4).
+Because every end user shares this account, the app decides which user may change which row, for example that only a vendor's owner may edit it (Part 4).
 
 ## Developer Grants (`curbside/dev_permissions.sql`)
 
-```sql
+``` sql
 -- Developer-level database security for the Curbside project.
 --
 -- Run once as root (the Cloud SQL administrator). Root is used only for
@@ -343,7 +304,7 @@ SHOW GRANTS FOR 'curbside_developer'@'%' USING curbside_dev;
 
 ## App Grants (`curbside/app_permissions.sql`)
 
-```sql
+``` sql
 -- Run as a database administrator after creating curbside_app and removing
 -- its default Cloud SQL administrator role. This file grants app privileges.
 -- Curbside must check session identity and ownership before it uses them.
@@ -386,138 +347,77 @@ SHOW GRANTS FOR 'curbside_app'@'%';
 
 ## Denied Commands
 
-We signed in to the live database as each account and ran commands it should not
-be allowed to run. MySQL refused every one, and each test ran inside a
-transaction that was rolled back.
+We signed in to the live database as each account and ran commands it should not be allowed to run. MySQL refused every one, and each test ran inside a transaction that was rolled back.
 
-![`curbside_app` cannot create a table, delete a vendor, or move a review to another vendor](./media/Final_Check/denied_app.png){width=100% fig-pos="H"}
+![`curbside_app` cannot create a table, delete a vendor, or move a review to another vendor](./media/Final_Check/denied_app.png){width="100%" fig-pos="H"}
 
-![`curbside_developer` cannot read password hashes or delete a review](./media/Final_Check/denied_dev.png){width=100% fig-pos="H"}
+![`curbside_developer` cannot read password hashes or delete a review](./media/Final_Check/denied_dev.png){width="100%" fig-pos="H"}
 
 \newpage
 
 # Part 4: Database Security at the Application Level
 
-Users reach the `restaurants` database only through the Flask app, so the app
-checks who each user is, what they may change, and every value before a query
-runs.
+Users reach the `restaurants` database only through the Flask app, so the app checks who each user is, what they may change, and every value before a query runs.
 
 ## Discussion
 
 ### Restricted database account and secret handling
 
-Our Flask app does not connect as `root`, but instead signs in as `curbside_app`,
-an account with only the table privileges the app needs (Part 3). If an attacker
-found a flaw in the app, they still could not drop tables, create users, or read
-tables outside those grants.
+Our Flask app does not connect as `root`, but instead signs in as `curbside_app`, an account with only the table privileges the app needs (Part 3). If an attacker found a flaw in the app, they still could not drop tables, create users, or read tables outside those grants.
 
-The database password and Flask's signing key are not found in the source code.
-On our local runs they come from a `.env` file, and on Cloud Run they come from
-Google Secret Manager. The app refuses to start without a signing key. We do this
-because without one, session cookies could be forged and someone could pretend to
-be another user.
+The database password and Flask's signing key are not found in the source code. On our local runs they come from a `.env` file, and on Cloud Run they come from Google Secret Manager. The app refuses to start without a signing key. We do this because without one, session cookies could be forged and someone could pretend to be another user.
 
 ### Password storage and sign-in
 
-The app stores passwords as bcrypt hashes in `User.password_hash`. If there were
-a database leak, it would not reveal passwords, because the table holds only
-hashes, and guessing them would take a long time. Sign-up rejects passwords under
-the minimum length. It also rejects passwords over 72 bytes, because bcrypt
-ignores everything past byte 72.
+The app stores passwords as bcrypt hashes in `User.password_hash`. If there were a database leak, it would not reveal passwords, because the table holds only hashes, and guessing them would take a long time. Sign-up rejects passwords under the minimum length. It also rejects passwords over 72 bytes, because bcrypt ignores everything past byte 72.
 
-A wrong email and a wrong password show the same message, so the sign-in form
-does not reveal which emails have accounts. We also have some "fake accounts"
-(the real reviews we imported needed dummy users). These accounts have no usable
-hash, so they can never sign in.
+A wrong email and a wrong password show the same message, so the sign-in form does not reveal which emails have accounts. We also have some "fake accounts" (the real reviews we imported needed dummy users). These accounts have no usable hash, so they can never sign in.
 
 ### Sessions
 
-After a user signs in, our Flask app stores the user's ID in a session cookie
-signed with the secret key. A user cannot change the ID without the signature
-breaking. The cookie is `HttpOnly`, so page scripts cannot read it. It is
-`SameSite=Lax`, so other sites cannot send it with their form posts. On the hosted
-site it is also `Secure`, so it is sent only over HTTPS.
+After a user signs in, our Flask app stores the user's ID in a session cookie signed with the secret key. A user cannot change the ID without the signature breaking. The cookie is `HttpOnly`, so page scripts cannot read it. It is `SameSite=Lax`, so other sites cannot send it with their form posts. On the hosted site it is also `Secure`, so it is sent only over HTTPS.
 
 ### Authorization inside the SQL
 
-Signing in is not enough to change data. Every owner action (listing details,
-menu, hours, stops, permits, status and import) checks the `Manages` table *inside
-the same SQL statement* that writes the data. An `UPDATE` or `DELETE` touches no
-rows unless the signed-in user manages that vendor, even if someone changes the
-vendor ID in the URL. Review edits and deletes work the same way: they also match
-`author_user_id` to the signed-in user.
+Signing in is not enough to change data. Every owner action (listing details, menu, hours, stops, permits, status and import) checks the `Manages` table *inside the same SQL statement* that writes the data. An `UPDATE` or `DELETE` touches no rows unless the signed-in user manages that vendor, even if someone changes the vendor ID in the URL. Review edits and deletes work the same way: they also match `author_user_id` to the signed-in user.
 
-When the check fails, the app returns "404 Not Found". It does not say that the
-row exists but belongs to someone else.
+When the check fails, the app returns "404 Not Found". It does not say that the row exists but belongs to someone else.
 
 ### Protection against forged requests (CSRF)
 
-Each session gets a random 32-byte token, and every form that changes data
-includes it in a hidden field. The server compares the submitted token with the
-session's copy using `hmac.compare_digest`, which takes the same time whether the
-token is right or wrong. A request without a matching token is rejected before
-any query runs. Signing out also requires a `POST` with this token, so a link on
-another site cannot sign a user out.
+Each session gets a random 32-byte token, and every form that changes data includes it in a hidden field. The server compares the submitted token with the session's copy using `hmac.compare_digest`, which takes the same time whether the token is right or wrong. A request without a matching token is rejected before any query runs. Signing out also requires a `POST` with this token, so a link on another site cannot sign a user out.
 
 ### SQL injection prevention
 
-Every query passes user input to PyMySQL as a bound parameter (`%s` or
-`%(name)s`).
+Every query passes user input to PyMySQL as a bound parameter (`%s` or `%(name)s`).
 
-MySQL cannot bind the parts of a query that are not values, so the app handles
-those separately. For sorting, the user only picks a name like `rating` or
-`distance`, and the app looks up the matching `ORDER BY` clause in a fixed
-dictionary; anything it does not recognize just falls back to sorting by rating.
-For search, we escape `%`, `_` and `!` and use `LIKE ... ESCAPE '!'`, so if
-someone types `%` it matches a literal percent sign instead of acting as a
-wildcard. Finally, record IDs in URLs go through Flask's `<int:vendor_id>`
-converter, which rejects anything that is not a number before our code even runs.
+MySQL cannot bind the parts of a query that are not values, so the app handles those separately. For sorting, the user only picks a name like `rating` or `distance`, and the app looks up the matching `ORDER BY` clause in a fixed dictionary; anything it does not recognize just falls back to sorting by rating. For search, we escape `%`, `_` and `!` and use `LIKE ... ESCAPE '!'`, so if someone types `%` it matches a literal percent sign instead of acting as a wildcard. Finally, record IDs in URLs go through Flask's `<int:vendor_id>` converter, which rejects anything that is not a number before our code even runs.
 
 ### Input validation
 
-For input validation, our server checks every field again, even when the browser
-has already done the client-side check. Text fields have length limits, and
-choices like vendor type, day of week and availability have to match a fixed
-list. Prices and coordinates have to fall within a valid range, and photo, website
-and document links have to be full `https://` links with no username in them.
+For input validation, our server checks every field again, even when the browser has already done the client-side check. Text fields have length limits, and choices like vendor type, day of week and availability have to match a fixed list. Prices and coordinates have to fall within a valid range, and photo, website and document links have to be full `https://` links with no username in them.
 
-The CSV menu import gets a few extra limits on top of that. A file can be at most
-64 KB and 100 rows, has to be UTF-8, and can only use the column headers we
-support. Each row then goes through the same checks as the regular add-item form.
-Item names also cannot start with `=`, `+`, `-` or `@`, since a spreadsheet
-program could run those as formulas when an owner opens an export.
+The CSV menu import gets a few extra limits on top of that. A file can be at most 64 KB and 100 rows, has to be UTF-8, and can only use the column headers we support. Each row then goes through the same checks as the regular add-item form. Item names also cannot start with `=`, `+`, `-` or `@`, since a spreadsheet program could run those as formulas when an owner opens an export.
 
-Importing happens in two steps. The preview step writes nothing to the database;
-it just signs the parsed rows, the vendor ID and the user ID with the app's secret
-key, and that signature expires after 15 minutes. When the owner confirms, the app
-rejects any batch that was edited or that belongs to another user or vendor. It
-then inserts all the rows in one transaction, so if any row is bad or a duplicate,
-nothing gets saved.
+Importing happens in two steps. The preview step writes nothing to the database; it just signs the parsed rows, the vendor ID and the user ID with the app's secret key, and that signature expires after 15 minutes. When the owner confirms, the app rejects any batch that was edited or that belongs to another user or vendor. It then inserts all the rows in one transaction, so if any row is bad or a duplicate, nothing gets saved.
 
 ### Safe output and error handling
 
-Jinja templates escape every value by default. A review containing `<script>` is
-shown as text and never runs.
+Jinja templates escape every value by default. A review containing `<script>` is shown as text and never runs.
 
-After sign-in, the app redirects only to a path on its own site, which prevents
-open redirects to phishing pages.
+After sign-in, the app redirects only to a path on its own site, which prevents open redirects to phishing pages.
 
-Database errors are logged on the server, often by error type only. The user sees
-a short message such as "Account services are temporarily unavailable" with a 503
-status. Stack traces, SQL and connection details are never shown.
+Database errors are logged on the server, often by error type only. The user sees a short message such as "Account services are temporarily unavailable" with a 503 status. Stack traces, SQL and connection details are never shown.
 
 ### Concurrency
 
-Some checks must not race with another request. The app runs these in a
-transaction with `SELECT ... FOR UPDATE`. For example, the "one review per user
-per vendor" rule locks the author's row before checking for an existing review.
-Two requests sent at the same moment therefore cannot both add a review.
+Some checks must not race with another request. The app runs these in a transaction with `SELECT ... FOR UPDATE`. For example, the "one review per user per vendor" rule locks the author's row before checking for an existing review. Two requests sent at the same moment therefore cannot both add a review.
 
 ## Code Snippets
 
 ### Restricted account, secrets and cookie settings (`curbside/app.py`)
 
-```python
+``` python
 secret_key = os.environ.get("SECRET_KEY", "")
 if not secret_key.strip():
     raise RuntimeError("Set SECRET_KEY in curbside/.env or the environment before starting Flask.")
@@ -541,7 +441,7 @@ def connect_database():
 
 ### Password hashing and sign-in (`curbside/auth.py`)
 
-```python
+``` python
 # Sign-up: store only a salted bcrypt hash.
 hashed = bcrypt.hashpw(form["password"].encode(), bcrypt.gensalt()).decode()
 cursor.execute(INSERT_USER_SQL, (form["display_name"], form["email"], hashed))
@@ -561,7 +461,7 @@ def start_session(user_id):
 
 ### Ownership enforced in the SQL (`curbside/owner.py`, `curbside/reviews.py`)
 
-```python
+``` python
 MANAGES = "EXISTS (SELECT 1 FROM Manages m WHERE m.vendor_id = {table}.vendor_id AND m.user_id = %s)"
 
 cursor.execute(
@@ -581,7 +481,7 @@ cursor.execute(
 
 ### CSRF check before any owner change (`curbside/owner.py`)
 
-```python
+``` python
 @owner.before_request
 def require_signed_in_owner():
     if signed_in_user() is None:
@@ -596,7 +496,7 @@ def require_signed_in_owner():
 
 ### Parameterized search and an allow-list for sorting (`curbside/app.py`)
 
-```python
+``` python
 SORT_ORDERS = {
     "rating": "ratings.average_rating DESC, ratings.review_count DESC, v.name, v.vendor_id",
     "name": "display_name, v.vendor_id",
@@ -613,7 +513,7 @@ cursor.execute(sql + SORT_ORDERS[filters["sort"]], {**filters, "pattern": f"%{qu
 
 ### Signed, all-or-nothing CSV import (`curbside/owner.py`)
 
-```python
+``` python
 signer = URLSafeTimedSerializer(current_app.secret_key, salt="curbside-menu-import")
 if request.form.get("action") == "preview":
     items = read_menu_csv(request.files.get("menu_csv"))      # validates every row, writes nothing

@@ -1,0 +1,1182 @@
+% Options for packages loaded elsewhere
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  letterpaper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+
+
+
+
+
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+
+
+ 
+
+
+\usepackage{pdfpages}
+\usepackage{pdflscape}
+\usepackage{fvextra}
+\fvset{breaklines=true,breakanywhere=true}
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={Final Report: Curbside},
+  pdfauthor={Haider Qureshi (xvg3cj); Thieron Cook (egw3dw); Talaal Maxood (fcp3gj); Matthew Vu (qjy4pm)},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{Final Report: Curbside}
+\author{Haider Qureshi (xvg3cj) \and Thieron Cook (egw3dw) \and Talaal
+Maxood (fcp3gj) \and Matthew Vu (qjy4pm)}
+\date{}
+\begin{document}
+\maketitle
+
+
+\textbf{Repo:} \url{https://github.com/haider67795/cs4750_restaurants}
+
+\textbf{Live URL:} \url{https://curbside-626638933293.us-east4.run.app/}
+
+\section{Part 1: Database Design}\label{part-1-database-design}
+
+This part shows the final E-R diagram and the final table definitions.
+
+\subsection{E-R Diagram}\label{e-r-diagram}
+
+We kept the Milestone 1 design and all 16 tables. The E-R diagram is
+unchanged.
+
+\includepdf[pages=-, landscape=true]{"./media/Milestone1ER.pdf"}
+
+\subsection{Schema Statements}\label{schema-statements}
+
+User(\(\underline{\text{user\_id}}\), display\_name, email,
+password\_hash, joined\_at)
+
+Vendor(\(\underline{\text{vendor\_id}}\), name, description,
+vendor\_type, phone\_number, website\_url, listing\_status, created\_at,
+timezone, submitted\_by\_user\_id)
+
+Cuisine(\(\underline{\text{cuisine\_id}}\), cuisine\_name)
+
+Location(\(\underline{\text{location\_id}}\), location\_name,
+street\_address, city, state, postal\_code, latitude, longitude)
+
+OperatingStop(\(\underline{\text{stop\_id}}\), vendor\_id, location\_id,
+scheduled\_start, scheduled\_end, actual\_start, actual\_end,
+stop\_status, notes)
+
+OperatingHours(\(\underline{\text{vendor\_id}}\),
+\(\underline{\text{hours\_number}}\), day\_of\_week, opening\_time,
+closing\_time)
+
+MenuItem(\(\underline{\text{menu\_item\_id}}\), vendor\_id, item\_name,
+description, price, category, availability\_status)
+
+Review(\(\underline{\text{review\_id}}\), author\_user\_id, vendor\_id,
+rating, review\_text, created\_at, updated\_at)
+
+Photo(\(\underline{\text{photo\_id}}\), uploader\_user\_id, vendor\_id,
+image\_url, caption, uploaded\_at)
+
+FoodPermit(\(\underline{\text{permit\_id}}\), vendor\_id,
+permit\_number, issuing\_authority, permit\_type, issued\_date,
+expiration\_date, document\_url)
+
+Manages(\(\underline{\text{user\_id}}\),
+\(\underline{\text{vendor\_id}}\), management\_role, granted\_at)
+
+Favorites(\(\underline{\text{user\_id}}\),
+\(\underline{\text{vendor\_id}}\), saved\_at)
+
+VendorCuisine(\(\underline{\text{vendor\_id}}\),
+\(\underline{\text{cuisine\_id}}\))
+
+VendorBase(\(\underline{\text{vendor\_id}}\), location\_id)
+
+ReviewPhoto(\(\underline{\text{photo\_id}}\), review\_id)
+
+MenuItemPhoto(\(\underline{\text{photo\_id}}\), menu\_item\_id)
+
+\newpage
+
+\section{Part 2: Database
+Programming}\label{part-2-database-programming}
+
+\subsection{Where the Database Is
+Hosted}\label{where-the-database-is-hosted}
+
+Our database, \texttt{restaurants}, runs on Google Cloud SQL for MySQL
+\texttt{8.4.13-google} at \texttt{136.70.83.143} (instance
+\texttt{cs4750-restaurants-v2}, region \texttt{us-east4}). Connections
+require TLS, and all 16 tables use InnoDB. These screenshots show
+\texttt{DESC} and the row count for each table.
+
+\subsubsection{User}\label{user}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/user_schema_count.png}
+
+}
+
+\caption{User table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Vendor}\label{vendor}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/vendor_schema_count.png}
+
+}
+
+\caption{Vendor table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Cuisine}\label{cuisine}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/cuisine_schema_count.png}
+
+}
+
+\caption{Cuisine table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Location}\label{location}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/location_schema_count.png}
+
+}
+
+\caption{Location table structure and row count}
+
+\end{figure}%
+
+\subsubsection{OperatingHours}\label{operatinghours}
+
+\begin{landscape}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/operating_hours_schema_count.png}
+
+}
+
+\caption{OperatingHours table structure and row count}
+
+\end{figure}%
+
+\end{landscape}
+
+\subsubsection{OperatingStop}\label{operatingstop}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/operating_stop_schema_count.png}
+
+}
+
+\caption{OperatingStop table structure and row count}
+
+\end{figure}%
+
+\subsubsection{MenuItem}\label{menuitem}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/menu_item_schema_count.png}
+
+}
+
+\caption{MenuItem table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Review}\label{review}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/review_schema_count.png}
+
+}
+
+\caption{Review table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Photo}\label{photo}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/photo_schema_count.png}
+
+}
+
+\caption{Photo table structure and row count}
+
+\end{figure}%
+
+\subsubsection{FoodPermit}\label{foodpermit}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/food_permit_schema_count.png}
+
+}
+
+\caption{FoodPermit table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Manages}\label{manages}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/manages_schema_count.png}
+
+}
+
+\caption{Manages table structure and row count}
+
+\end{figure}%
+
+\subsubsection{Favorites}\label{favorites}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/favorites_schema_count.png}
+
+}
+
+\caption{Favorites table structure and row count}
+
+\end{figure}%
+
+\subsubsection{VendorCuisine}\label{vendorcuisine}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/vendor_cuisine_schema_count.png}
+
+}
+
+\caption{VendorCuisine table structure and row count}
+
+\end{figure}%
+
+\subsubsection{VendorBase}\label{vendorbase}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/vendor_base_schema_count.png}
+
+}
+
+\caption{VendorBase table structure and row count}
+
+\end{figure}%
+
+\subsubsection{ReviewPhoto}\label{reviewphoto}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/review_photo_schema_count.png}
+
+}
+
+\caption{ReviewPhoto table structure and row count}
+
+\end{figure}%
+
+\subsubsection{MenuItemPhoto}\label{menuitemphoto}
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/milestone2/menu_item_photo_schema_count.png}
+
+}
+
+\caption{MenuItemPhoto table structure and row count}
+
+\end{figure}%
+
+\subsection{Where the App Is Hosted}\label{where-the-app-is-hosted}
+
+Our app, Curbside, is hosted on Google Cloud Run in the
+\texttt{us-east4} region. Because the app and the database are both on
+GCP, every user of the live app shares the same database.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Part
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What we used
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Language and framework & Python 3, Flask 3.1.3 \\
+Web server & Gunicorn 27.0.1 \\
+Database driver & PyMySQL 1.2.4 \\
+Password hashing & bcrypt 5.0.0 \\
+Container build & Cloud Run builds the container from the sources in
+\texttt{curbside/} \\
+Secrets & Google Secret Manager \\
+Runtime identity & Service account \texttt{curbside-run}, with the Cloud
+SQL Client role \\
+\end{longtable}
+}
+
+\subsection{Deploying and Running the
+Project}\label{deploying-and-running-the-project}
+
+Open \url{https://curbside-626638933293.us-east4.run.app/}. No further
+setup is needed: create an account, then open \textbf{My vendors} and
+create a listing to try the owner tools. Running the project locally is
+possible, but we are not providing the keys needed to do so.
+
+\subsection{Advanced SQL in the App}\label{advanced-sql-in-the-app}
+
+Curbside relies on two advanced SQL features: six CHECK constraints and
+seven triggers. The app validates the same rules in its forms first, so
+users get a clear message. The database rules are the backstop: they
+also stop bad writes, whether from a bug, a forged request, or even a
+developer account.
+
+\subsubsection{CHECK Constraints}\label{check-constraints}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2500}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Constraint
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rule
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Feature
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Code
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{chk\_rating} (Review) & Rating is between 1 and 5 & Post or edit
+a review & \texttt{reviews.py}: \texttt{insert\_review()},
+\texttt{update\_review()} \\
+\texttt{chk\_price} (MenuItem) & Price is not negative & Add or edit a
+menu item; CSV menu import & \texttt{owner.py}:
+\texttt{insert\_menu\_item()}, \texttt{update\_menu\_item()},
+\texttt{import\_menu()} \\
+\texttt{chk\_latitude}, \texttt{chk\_longitude} (Location) & Coordinates
+are in a valid range & Create a listing, change its address, add a stop
+at a new location & \texttt{owner.py}: \texttt{insert\_location()} \\
+\texttt{chk\_sched\_order} (OperatingStop) & Scheduled end is after
+scheduled start & Schedule or reschedule a stop & \texttt{owner.py}:
+\texttt{add\_stop()}, \texttt{update\_stop()} \\
+\texttt{chk\_actual\_order} (OperatingStop) & Actual end is NULL, or
+actual start exists and comes before it & Mark a stop completed or
+reopen it & \texttt{owner.py}: \texttt{update\_stop()} \\
+\end{longtable}
+}
+
+These constraints protect the columns that other features compute from.
+The directory's star ratings and its ``rating'' and ``reviews'' sorts
+average the Review rows, so one out-of-range rating would skew every
+rating. The distance sort runs \texttt{ST\_Distance\_Sphere} on
+coordinates. The city filter and the ``nearest current stop'' logic
+compare stop times with the current time, so a stop that ended before it
+started would appear in the wrong search.
+
+\subsubsection{Triggers}\label{triggers}
+
+Photo, Review and MenuItem each store a \texttt{vendor\_id}, and the
+link tables ReviewPhoto and MenuItemPhoto connect photos to reviews and
+menu items. Foreign keys check that both records exist, but not that
+they belong to the same vendor, so seven triggers enforce that rule.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Trigger
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+When it runs in Curbside
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{check\_menuitemphoto\_insert} & An owner adds a menu item with a
+photo link, or adds a photo while editing an item.
+\texttt{add\_menu\_photo()} in \texttt{owner.py} inserts the photo under
+the vendor, then the MenuItemPhoto link, and the trigger confirms they
+match. \\
+\texttt{check\_menuitem\_vendor\_update} & Every menu item edit. The
+edit never changes \texttt{vendor\_id}, so it passes; the trigger blocks
+any update that would move an item away from its photo. \\
+\texttt{check\_review\_vendor\_update} & Every review edit, for the same
+reason. \\
+\texttt{check\_reviewphoto\_insert},
+\texttt{check\_reviewphoto\_update},
+\texttt{check\_menuitemphoto\_update},
+\texttt{check\_photo\_vendor\_update} & Curbside shows the 157 imported
+review photos on vendor pages but has no screen that re-links or moves
+photos, and \texttt{curbside\_app} cannot update Photo. These triggers
+protect the existing links from bad writes by any account, including
+developers. \\
+\end{longtable}
+}
+
+\subsubsection{Handling Rejections in the
+App}\label{handling-rejections-in-the-app}
+
+Owner changes run in one transaction through \texttt{save()} in
+\texttt{owner.py}. If a trigger (MySQL error 1644) or a CHECK constraint
+(error 3819) rejects the change, the transaction rolls back and the
+dashboard shows the database's message.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/Final_Check/rejected_change.png}
+
+}
+
+\caption{The owner dashboard showing a change rejected by the database}
+
+\end{figure}%
+
+\newpage
+
+\section{Part 3: Database Security at the Database
+Level}\label{part-3-database-security-at-the-database-level}
+
+We set database-level security for both developers and end users.
+Neither group uses \texttt{root}: the Cloud SQL administrator account is
+kept for setup scripts and schema changes. Developers share one limited
+account, and end users reach the database only through the app's
+account, \texttt{curbside\_app}.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Account
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Used by
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Access
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{root} & Cloud SQL administrator & Setup only: runs the scripts
+and changes tables and triggers \\
+\texttt{curbside\_developer} (role \texttt{curbside\_dev}) & The four
+team members & Reads and changes rows in all 16 tables; on
+\texttt{User}, sees and corrects only display names and emails \\
+\texttt{curbside\_app} & The Flask app, for every end user & Only the
+tables, operations and columns the app's features need \\
+\end{longtable}
+}
+
+\subsection{Developers}\label{developers}
+
+The \texttt{curbside\_dev} role gets SELECT, INSERT, UPDATE and DELETE
+table by table instead of on \texttt{restaurants.*}, so that
+\texttt{User} can be limited to single columns. Developers can fix data,
+but they cannot:
+
+\begin{itemize}
+\tightlist
+\item
+  create, alter or drop tables or triggers;
+\item
+  create users or grant privileges (the role has no
+  \texttt{GRANT\ OPTION});
+\item
+  read or set \texttt{password\_hash}, or create or delete accounts,
+  because accounts are created through the app, which hashes the
+  password;
+\item
+  delete customer reviews, because a \texttt{REVOKE} removes that
+  privilege after the grants. A review should be removed through the
+  app, which also deletes its photo links;
+\item
+  reach any database other than \texttt{restaurants}.
+\end{itemize}
+
+The team shares \texttt{curbside\_developer}. MySQL generates its
+password (\texttt{IDENTIFIED\ BY\ RANDOM\ PASSWORD}), and
+\texttt{curbside\_dev} is its default role.
+
+\subsection{End Users}\label{end-users}
+
+End users never get MySQL accounts. The app connects as
+\texttt{curbside\_app}, which was created first and had its default
+Cloud SQL administrator role removed before these grants were run. Many
+of its grants name single columns:
+
+\begin{itemize}
+\tightlist
+\item
+  \texttt{UPDATE} covers only the columns users can edit. A Vendor
+  update cannot change \texttt{vendor\_id}, \texttt{created\_at} or
+  \texttt{submitted\_by\_user\_id}. A Review update can change only
+  \texttt{rating}, \texttt{review\_text} and \texttt{updated\_at}, so a
+  review cannot be moved to another vendor or author.
+\item
+  There is no \texttt{DELETE} on \texttt{User}, \texttt{Vendor},
+  \texttt{Location}, \texttt{VendorBase}, \texttt{Manages},
+  \texttt{OperatingStop} or \texttt{FoodPermit}. A listing is taken down
+  by setting \texttt{listing\_status} to \texttt{inactive}, which keeps
+  its history.
+\item
+  \texttt{Cuisine} is read-only. \texttt{Manages} is insert-only and is
+  used only when a signed-in user creates a vendor and becomes its
+  owner.
+\item
+  The account has no schema privileges and cannot grant privileges to
+  anyone.
+\end{itemize}
+
+Because every end user shares this account, the app decides which user
+may change which row, for example that only a vendor's owner may edit it
+(Part 4).
+
+\subsection{\texorpdfstring{Developer Grants
+(\texttt{curbside/dev\_permissions.sql})}{Developer Grants (curbside/dev\_permissions.sql)}}\label{developer-grants-curbsidedev_permissions.sql}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{{-}{-} Developer{-}level database security for the Curbside project.}
+\CommentTok{{-}{-}}
+\CommentTok{{-}{-} Run once as root (the Cloud SQL administrator). Root is used only for}
+\CommentTok{{-}{-} administration: running scripts like this one and changing the schema or}
+\CommentTok{{-}{-} triggers. All other development work uses the shared developer account below.}
+\CommentTok{{-}{-} The end{-}user app account (curbside\_app) is configured in app\_permissions.sql.}
+\CommentTok{{-}{-}}
+\CommentTok{{-}{-} The team shares one developer account, curbside\_developer, through the}
+\CommentTok{{-}{-} curbside\_dev role. It can read and change rows in every table, but it cannot:}
+\CommentTok{{-}{-}   {-} create, alter, or drop tables, triggers, or other database objects}
+\CommentTok{{-}{-}   {-} create users or grant privileges (no GRANT OPTION)}
+\CommentTok{{-}{-}   {-} read or set password hashes, or create or delete user accounts}
+\CommentTok{{-}{-}   {-} delete customer reviews (removed by the REVOKE in section 3)}
+\CommentTok{{-}{-}   {-} access any database other than restaurants}
+
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} 1. Developer role}
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\KeywordTok{CREATE} \KeywordTok{ROLE} \ControlFlowTok{IF} \KeywordTok{NOT} \KeywordTok{EXISTS}\NormalTok{ curbside\_dev;}
+
+\CommentTok{{-}{-} Full row access, granted table by table so the User table can be limited to}
+\CommentTok{{-}{-} individual columns.}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Cuisine        }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Location       }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Vendor         }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.VendorBase     }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.VendorCuisine  }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.OperatingStop  }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.OperatingHours }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.MenuItem       }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.MenuItemPhoto  }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Review         }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Photo          }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.ReviewPhoto    }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.FoodPermit     }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Manages        }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Favorites      }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+\CommentTok{{-}{-} Accounts are created through the app, which hashes passwords. Developers can}
+\CommentTok{{-}{-} view and correct profile fields but never read or set password\_hash, and}
+\CommentTok{{-}{-} cannot create or delete accounts.}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{ (user\_id, display\_name, email, joined\_at),}
+      \KeywordTok{UPDATE}\NormalTok{ (display\_name, email)}
+    \KeywordTok{ON}\NormalTok{ restaurants.\textasciigrave{}User\textasciigrave{} }\KeywordTok{TO}\NormalTok{ curbside\_dev;}
+
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} 2. Shared developer account}
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} RANDOM PASSWORD makes MySQL print a generated password in the result grid.}
+\CommentTok{{-}{-} Copy it right away and share it with teammates privately; MySQL does not}
+\CommentTok{{-}{-} show it again.}
+\KeywordTok{CREATE} \FunctionTok{USER} \ControlFlowTok{IF} \KeywordTok{NOT} \KeywordTok{EXISTS} \StringTok{\textquotesingle{}curbside\_developer\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}} \KeywordTok{IDENTIFIED} \KeywordTok{BY} \KeywordTok{RANDOM} \KeywordTok{PASSWORD}\NormalTok{;}
+\KeywordTok{GRANT}\NormalTok{ curbside\_dev }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_developer\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{SET} \KeywordTok{DEFAULT} \KeywordTok{ROLE}\NormalTok{ curbside\_dev }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_developer\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} 3. Example REVOKE: tighten the role after the fact}
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} Reviews belong to the customers who wrote them. Developers may fix them, but}
+\CommentTok{{-}{-} removing a review should go through the app so its photos are cleaned up too.}
+\KeywordTok{REVOKE} \KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Review }\KeywordTok{FROM}\NormalTok{ curbside\_dev;}
+
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{{-}{-} 4. Verify}
+\CommentTok{{-}{-} {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\NormalTok{SHOW GRANTS }\ControlFlowTok{FOR}\NormalTok{ curbside\_dev;}
+\NormalTok{SHOW GRANTS }\ControlFlowTok{FOR} \StringTok{\textquotesingle{}curbside\_developer\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}} \KeywordTok{USING}\NormalTok{ curbside\_dev;}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{\texorpdfstring{App Grants
+(\texttt{curbside/app\_permissions.sql})}{App Grants (curbside/app\_permissions.sql)}}\label{app-grants-curbsideapp_permissions.sql}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{{-}{-} Run as a database administrator after creating curbside\_app and removing}
+\CommentTok{{-}{-} its default Cloud SQL administrator role. This file grants app privileges.}
+\CommentTok{{-}{-} Curbside must check session identity and ownership before it uses them.}
+
+\CommentTok{{-}{-} Public directory, reviews, menus, and schedules.}
+\KeywordTok{GRANT} \KeywordTok{SELECT} \KeywordTok{ON}\NormalTok{ restaurants.Cuisine }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT} \KeywordTok{ON}\NormalTok{ restaurants.Location }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT} \KeywordTok{ON}\NormalTok{ restaurants.Vendor }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{UPDATE}\NormalTok{ (name, description, vendor\_type, phone\_number, website\_url, listing\_status, timezone)}
+    \KeywordTok{ON}\NormalTok{ restaurants.Vendor }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (location\_id) }\KeywordTok{ON}\NormalTok{ restaurants.VendorBase }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.VendorCuisine }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (opening\_time, closing\_time, day\_of\_week), }\KeywordTok{DELETE}
+    \KeywordTok{ON}\NormalTok{ restaurants.OperatingHours }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (location\_id, scheduled\_start, scheduled\_end, actual\_start, actual\_end, stop\_status, notes)}
+    \KeywordTok{ON}\NormalTok{ restaurants.OperatingStop }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (item\_name, description, price, }\KeywordTok{category}\NormalTok{, availability\_status), }\KeywordTok{DELETE}
+    \KeywordTok{ON}\NormalTok{ restaurants.MenuItem }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+
+\CommentTok{{-}{-} Customer accounts, reviews, and favorites.}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{ (user\_id, display\_name, email, password\_hash, joined\_at),}
+      \KeywordTok{INSERT}\NormalTok{ (display\_name, email, password\_hash, joined\_at),}
+      \KeywordTok{UPDATE}\NormalTok{ (display\_name, email, password\_hash)}
+    \KeywordTok{ON}\NormalTok{ restaurants.\textasciigrave{}User\textasciigrave{} }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (rating, review\_text, updated\_at), }\KeywordTok{DELETE}
+    \KeywordTok{ON}\NormalTok{ restaurants.Review }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (saved\_at), }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Favorites }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+
+\CommentTok{{-}{-} Photo attachments and vendor management. Only insert a Manages row as part}
+\CommentTok{{-}{-} of creating a new vendor, using the signed{-}in account as the original manager.}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.Photo }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.ReviewPhoto }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{DELETE} \KeywordTok{ON}\NormalTok{ restaurants.MenuItemPhoto }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT} \KeywordTok{ON}\NormalTok{ restaurants.Manages }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\KeywordTok{GRANT} \KeywordTok{SELECT}\NormalTok{, }\KeywordTok{INSERT}\NormalTok{, }\KeywordTok{UPDATE}\NormalTok{ (permit\_number, issuing\_authority, permit\_type, issued\_date, expiration\_date, document\_url)}
+    \KeywordTok{ON}\NormalTok{ restaurants.FoodPermit }\KeywordTok{TO} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+
+\NormalTok{SHOW GRANTS }\ControlFlowTok{FOR} \StringTok{\textquotesingle{}curbside\_app\textquotesingle{}}\NormalTok{@}\StringTok{\textquotesingle{}\%\textquotesingle{}}\NormalTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Denied Commands}\label{denied-commands}
+
+We signed in to the live database as each account and ran commands it
+should not be allowed to run. MySQL refused every one, and each test ran
+inside a transaction that was rolled back.
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/Final_Check/denied_app.png}
+
+}
+
+\caption{\texttt{curbside\_app} cannot create a table, delete a vendor,
+or move a review to another vendor}
+
+\end{figure}%
+
+\begin{figure}[H]
+
+{\centering \includegraphics[width=1\linewidth,height=\textheight,keepaspectratio]{./media/Final_Check/denied_dev.png}
+
+}
+
+\caption{\texttt{curbside\_developer} cannot read password hashes or
+delete a review}
+
+\end{figure}%
+
+\newpage
+
+\section{Part 4: Database Security at the Application
+Level}\label{part-4-database-security-at-the-application-level}
+
+Users reach the \texttt{restaurants} database only through the Flask
+app, so the app checks who each user is, what they may change, and every
+value before a query runs.
+
+\subsection{Discussion}\label{discussion}
+
+\subsubsection{Restricted database account and secret
+handling}\label{restricted-database-account-and-secret-handling}
+
+Our Flask app does not connect as \texttt{root}, but instead signs in as
+\texttt{curbside\_app}, an account with only the table privileges the
+app needs (Part 3). If an attacker found a flaw in the app, they still
+could not drop tables, create users, or read tables outside those
+grants.
+
+The database password and Flask's signing key are not found in the
+source code. On our local runs they come from a \texttt{.env} file, and
+on Cloud Run they come from Google Secret Manager. The app refuses to
+start without a signing key. We do this because without one, session
+cookies could be forged and someone could pretend to be another user.
+
+\subsubsection{Password storage and
+sign-in}\label{password-storage-and-sign-in}
+
+The app stores passwords as bcrypt hashes in
+\texttt{User.password\_hash}. If there were a database leak, it would
+not reveal passwords, because the table holds only hashes, and guessing
+them would take a long time. Sign-up rejects passwords under the minimum
+length. It also rejects passwords over 72 bytes, because bcrypt ignores
+everything past byte 72.
+
+A wrong email and a wrong password show the same message, so the sign-in
+form does not reveal which emails have accounts. We also have some
+``fake accounts'' (the real reviews we imported needed dummy users).
+These accounts have no usable hash, so they can never sign in.
+
+\subsubsection{Sessions}\label{sessions}
+
+After a user signs in, our Flask app stores the user's ID in a session
+cookie signed with the secret key. A user cannot change the ID without
+the signature breaking. The cookie is \texttt{HttpOnly}, so page scripts
+cannot read it. It is \texttt{SameSite=Lax}, so other sites cannot send
+it with their form posts. On the hosted site it is also \texttt{Secure},
+so it is sent only over HTTPS.
+
+\subsubsection{Authorization inside the
+SQL}\label{authorization-inside-the-sql}
+
+Signing in is not enough to change data. Every owner action (listing
+details, menu, hours, stops, permits, status and import) checks the
+\texttt{Manages} table \emph{inside the same SQL statement} that writes
+the data. An \texttt{UPDATE} or \texttt{DELETE} touches no rows unless
+the signed-in user manages that vendor, even if someone changes the
+vendor ID in the URL. Review edits and deletes work the same way: they
+also match \texttt{author\_user\_id} to the signed-in user.
+
+When the check fails, the app returns ``404 Not Found''. It does not say
+that the row exists but belongs to someone else.
+
+\subsubsection{Protection against forged requests
+(CSRF)}\label{protection-against-forged-requests-csrf}
+
+Each session gets a random 32-byte token, and every form that changes
+data includes it in a hidden field. The server compares the submitted
+token with the session's copy using \texttt{hmac.compare\_digest}, which
+takes the same time whether the token is right or wrong. A request
+without a matching token is rejected before any query runs. Signing out
+also requires a \texttt{POST} with this token, so a link on another site
+cannot sign a user out.
+
+\subsubsection{SQL injection prevention}\label{sql-injection-prevention}
+
+Every query passes user input to PyMySQL as a bound parameter
+(\texttt{\%s} or \texttt{\%(name)s}).
+
+MySQL cannot bind the parts of a query that are not values, so the app
+handles those separately. For sorting, the user only picks a name like
+\texttt{rating} or \texttt{distance}, and the app looks up the matching
+\texttt{ORDER\ BY} clause in a fixed dictionary; anything it does not
+recognize just falls back to sorting by rating. For search, we escape
+\texttt{\%}, \texttt{\_} and \texttt{!} and use
+\texttt{LIKE\ ...\ ESCAPE\ \textquotesingle{}!\textquotesingle{}}, so if
+someone types \texttt{\%} it matches a literal percent sign instead of
+acting as a wildcard. Finally, record IDs in URLs go through Flask's
+\texttt{\textless{}int:vendor\_id\textgreater{}} converter, which
+rejects anything that is not a number before our code even runs.
+
+\subsubsection{Input validation}\label{input-validation}
+
+For input validation, our server checks every field again, even when the
+browser has already done the client-side check. Text fields have length
+limits, and choices like vendor type, day of week and availability have
+to match a fixed list. Prices and coordinates have to fall within a
+valid range, and photo, website and document links have to be full
+\texttt{https://} links with no username in them.
+
+The CSV menu import gets a few extra limits on top of that. A file can
+be at most 64 KB and 100 rows, has to be UTF-8, and can only use the
+column headers we support. Each row then goes through the same checks as
+the regular add-item form. Item names also cannot start with \texttt{=},
+\texttt{+}, \texttt{-} or \texttt{@}, since a spreadsheet program could
+run those as formulas when an owner opens an export.
+
+Importing happens in two steps. The preview step writes nothing to the
+database; it just signs the parsed rows, the vendor ID and the user ID
+with the app's secret key, and that signature expires after 15 minutes.
+When the owner confirms, the app rejects any batch that was edited or
+that belongs to another user or vendor. It then inserts all the rows in
+one transaction, so if any row is bad or a duplicate, nothing gets
+saved.
+
+\subsubsection{Safe output and error
+handling}\label{safe-output-and-error-handling}
+
+Jinja templates escape every value by default. A review containing
+\texttt{\textless{}script\textgreater{}} is shown as text and never
+runs.
+
+After sign-in, the app redirects only to a path on its own site, which
+prevents open redirects to phishing pages.
+
+Database errors are logged on the server, often by error type only. The
+user sees a short message such as ``Account services are temporarily
+unavailable'' with a 503 status. Stack traces, SQL and connection
+details are never shown.
+
+\subsubsection{Concurrency}\label{concurrency}
+
+Some checks must not race with another request. The app runs these in a
+transaction with \texttt{SELECT\ ...\ FOR\ UPDATE}. For example, the
+``one review per user per vendor'' rule locks the author's row before
+checking for an existing review. Two requests sent at the same moment
+therefore cannot both add a review.
+
+\subsection{Code Snippets}\label{code-snippets}
+
+\subsubsection{\texorpdfstring{Restricted account, secrets and cookie
+settings
+(\texttt{curbside/app.py})}{Restricted account, secrets and cookie settings (curbside/app.py)}}\label{restricted-account-secrets-and-cookie-settings-curbsideapp.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{secret\_key }\OperatorTok{=}\NormalTok{ os.environ.get(}\StringTok{"SECRET\_KEY"}\NormalTok{, }\StringTok{""}\NormalTok{)}
+\ControlFlowTok{if} \KeywordTok{not}\NormalTok{ secret\_key.strip():}
+    \ControlFlowTok{raise} \PreprocessorTok{RuntimeError}\NormalTok{(}\StringTok{"Set SECRET\_KEY in curbside/.env or the environment before starting Flask."}\NormalTok{)}
+\NormalTok{app.secret\_key }\OperatorTok{=}\NormalTok{ secret\_key}
+\NormalTok{app.config.update(}
+\NormalTok{    SESSION\_COOKIE\_HTTPONLY}\OperatorTok{=}\VariableTok{True}\NormalTok{,}
+\NormalTok{    SESSION\_COOKIE\_SAMESITE}\OperatorTok{=}\StringTok{"Lax"}\NormalTok{,}
+\NormalTok{    SESSION\_COOKIE\_SECURE}\OperatorTok{=}\NormalTok{os.getenv(}\StringTok{"CURBSIDE\_HTTPS"}\NormalTok{) }\OperatorTok{==} \StringTok{"1"}\NormalTok{,}
+\NormalTok{)}
+
+\KeywordTok{def}\NormalTok{ connect\_database():}
+\NormalTok{    password }\OperatorTok{=}\NormalTok{ os.getenv(}\StringTok{"DB\_PASSWORD"}\NormalTok{)}
+\NormalTok{    ...}
+    \ControlFlowTok{return}\NormalTok{ pymysql.}\ExtensionTok{connect}\NormalTok{(}
+\NormalTok{        user}\OperatorTok{=}\NormalTok{os.getenv(}\StringTok{"DB\_USER"}\NormalTok{, }\StringTok{"curbside\_app"}\NormalTok{),   }\CommentTok{\# least{-}privilege account}
+\NormalTok{        password}\OperatorTok{=}\NormalTok{password,}
+\NormalTok{        database}\OperatorTok{=}\StringTok{"restaurants"}\NormalTok{,}
+\NormalTok{        ...}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{Password hashing and sign-in
+(\texttt{curbside/auth.py})}{Password hashing and sign-in (curbside/auth.py)}}\label{password-hashing-and-sign-in-curbsideauth.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Sign{-}up: store only a salted bcrypt hash.}
+\NormalTok{hashed }\OperatorTok{=}\NormalTok{ bcrypt.hashpw(form[}\StringTok{"password"}\NormalTok{].encode(), bcrypt.gensalt()).decode()}
+\NormalTok{cursor.execute(INSERT\_USER\_SQL, (form[}\StringTok{"display\_name"}\NormalTok{], form[}\StringTok{"email"}\NormalTok{], hashed))}
+
+\CommentTok{\# Sign{-}in: one message for "no such email" and "wrong password".}
+\NormalTok{cursor.execute(}\StringTok{"SELECT user\_id, password\_hash FROM \textasciigrave{}User\textasciigrave{} WHERE email = }\SpecialCharTok{\%s}\StringTok{"}\NormalTok{, (form[}\StringTok{"email"}\NormalTok{],))}
+\NormalTok{row }\OperatorTok{=}\NormalTok{ cursor.fetchone()}
+\ControlFlowTok{if}\NormalTok{ row }\KeywordTok{is} \VariableTok{None} \KeywordTok{or} \KeywordTok{not}\NormalTok{ password\_matches(form[}\StringTok{"password"}\NormalTok{], row[}\StringTok{"password\_hash"}\NormalTok{]):}
+    \ControlFlowTok{return}\NormalTok{ show\_login(form, SIGN\_IN\_FAILED, }\DecValTok{401}\NormalTok{, next\_url)}
+\NormalTok{start\_session(row[}\StringTok{"user\_id"}\NormalTok{])}
+
+\KeywordTok{def}\NormalTok{ start\_session(user\_id):}
+    \CommentTok{"""Drop any existing session and sign the user in."""}
+\NormalTok{    session.clear()}
+\NormalTok{    session[}\StringTok{"user\_id"}\NormalTok{] }\OperatorTok{=} \BuiltInTok{int}\NormalTok{(user\_id)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{Ownership enforced in the SQL
+(\texttt{curbside/owner.py},
+\texttt{curbside/reviews.py})}{Ownership enforced in the SQL (curbside/owner.py, curbside/reviews.py)}}\label{ownership-enforced-in-the-sql-curbsideowner.py-curbsidereviews.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{MANAGES }\OperatorTok{=} \StringTok{"EXISTS (SELECT 1 FROM Manages m WHERE m.vendor\_id = }\SpecialCharTok{\{table\}}\StringTok{.vendor\_id AND m.user\_id = }\SpecialCharTok{\%s}\StringTok{)"}
+
+\NormalTok{cursor.execute(}
+    \SpecialStringTok{f"""UPDATE MenuItem mi SET mi.item\_name = \%s, mi.description = \%s, mi.price = \%s,}
+\SpecialStringTok{           mi.category = \%s, mi.availability\_status = \%s}
+\SpecialStringTok{        WHERE mi.menu\_item\_id = \%s AND mi.vendor\_id = \%s AND }\SpecialCharTok{\{}\NormalTok{MANAGES}\SpecialCharTok{.}\BuiltInTok{format}\NormalTok{(table}\OperatorTok{=}\StringTok{\textquotesingle{}mi\textquotesingle{}}\NormalTok{)}\SpecialCharTok{\}}\SpecialStringTok{"""}\NormalTok{,}
+\NormalTok{    (item[}\StringTok{"item\_name"}\NormalTok{], item[}\StringTok{"description"}\NormalTok{], item[}\StringTok{"price"}\NormalTok{], item[}\StringTok{"category"}\NormalTok{],}
+\NormalTok{     item[}\StringTok{"availability\_status"}\NormalTok{], item\_id, vendor\_id, user\_id),}
+\NormalTok{)}
+
+\CommentTok{\# Reviews: only the author can change or delete their own review.}
+\NormalTok{cursor.execute(}
+    \StringTok{"DELETE FROM Review WHERE review\_id = }\SpecialCharTok{\%s}\StringTok{ AND vendor\_id = }\SpecialCharTok{\%s}\StringTok{ AND author\_user\_id = }\SpecialCharTok{\%s}\StringTok{"}\NormalTok{,}
+\NormalTok{    (review\_id, vendor\_id, user\_id),}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{CSRF check before any owner change
+(\texttt{curbside/owner.py})}{CSRF check before any owner change (curbside/owner.py)}}\label{csrf-check-before-any-owner-change-curbsideowner.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\AttributeTok{@owner.before\_request}
+\KeywordTok{def}\NormalTok{ require\_signed\_in\_owner():}
+    \ControlFlowTok{if}\NormalTok{ signed\_in\_user() }\KeywordTok{is} \VariableTok{None}\NormalTok{:}
+        \ControlFlowTok{return}\NormalTok{ render\_template(}\StringTok{"owner/sign\_in\_needed.html"}\NormalTok{), }\DecValTok{401}
+    \ControlFlowTok{if}\NormalTok{ request.method }\OperatorTok{==} \StringTok{"POST"}\NormalTok{:}
+\NormalTok{        expected }\OperatorTok{=}\NormalTok{ session.get(CSRF\_KEY, }\StringTok{""}\NormalTok{)}
+\NormalTok{        provided }\OperatorTok{=}\NormalTok{ request.form.get(CSRF\_KEY, }\StringTok{""}\NormalTok{)}
+        \ControlFlowTok{if} \KeywordTok{not}\NormalTok{ expected }\KeywordTok{or} \KeywordTok{not}\NormalTok{ compare\_digest(provided.encode(), expected.encode()):}
+\NormalTok{            flash(}\StringTok{"That form expired. Please try again."}\NormalTok{, }\StringTok{"error"}\NormalTok{)}
+            \ControlFlowTok{return}\NormalTok{ redirect(url\_for(}\StringTok{"owner.index"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{Parameterized search and an allow-list
+for sorting
+(\texttt{curbside/app.py})}{Parameterized search and an allow-list for sorting (curbside/app.py)}}\label{parameterized-search-and-an-allow-list-for-sorting-curbsideapp.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{SORT\_ORDERS }\OperatorTok{=}\NormalTok{ \{}
+    \StringTok{"rating"}\NormalTok{: }\StringTok{"ratings.average\_rating DESC, ratings.review\_count DESC, v.name, v.vendor\_id"}\NormalTok{,}
+    \StringTok{"name"}\NormalTok{: }\StringTok{"display\_name, v.vendor\_id"}\NormalTok{,}
+    \StringTok{"reviews"}\NormalTok{: }\StringTok{"ratings.review\_count DESC, ratings.average\_rating DESC, v.name, v.vendor\_id"}\NormalTok{,}
+    \StringTok{"distance"}\NormalTok{: }\StringTok{"distance\_miles IS NULL, distance\_miles, display\_name, v.vendor\_id"}\NormalTok{,}
+\NormalTok{\}}
+\ControlFlowTok{if}\NormalTok{ filters[}\StringTok{"sort"}\NormalTok{] }\KeywordTok{not} \KeywordTok{in}\NormalTok{ SORT\_ORDERS:}
+\NormalTok{    filters[}\StringTok{"sort"}\NormalTok{] }\OperatorTok{=} \StringTok{"rating"}
+
+\CommentTok{\# Escape LIKE wildcards, then pass the pattern as a bound parameter.}
+\NormalTok{query }\OperatorTok{=}\NormalTok{ filters[}\StringTok{"q"}\NormalTok{].replace(}\StringTok{"!"}\NormalTok{, }\StringTok{"!!"}\NormalTok{).replace(}\StringTok{"\%"}\NormalTok{, }\StringTok{"!\%"}\NormalTok{).replace(}\StringTok{"\_"}\NormalTok{, }\StringTok{"!\_"}\NormalTok{)}
+\NormalTok{cursor.execute(sql }\OperatorTok{+}\NormalTok{ SORT\_ORDERS[filters[}\StringTok{"sort"}\NormalTok{]], \{}\OperatorTok{**}\NormalTok{filters, }\StringTok{"pattern"}\NormalTok{: }\SpecialStringTok{f"\%}\SpecialCharTok{\{}\NormalTok{query}\SpecialCharTok{\}}\SpecialStringTok{\%"}\NormalTok{\})}
+\end{Highlighting}
+\end{Shaded}
+
+\subsubsection{\texorpdfstring{Signed, all-or-nothing CSV import
+(\texttt{curbside/owner.py})}{Signed, all-or-nothing CSV import (curbside/owner.py)}}\label{signed-all-or-nothing-csv-import-curbsideowner.py}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{signer }\OperatorTok{=}\NormalTok{ URLSafeTimedSerializer(current\_app.secret\_key, salt}\OperatorTok{=}\StringTok{"curbside{-}menu{-}import"}\NormalTok{)}
+\ControlFlowTok{if}\NormalTok{ request.form.get(}\StringTok{"action"}\NormalTok{) }\OperatorTok{==} \StringTok{"preview"}\NormalTok{:}
+\NormalTok{    items }\OperatorTok{=}\NormalTok{ read\_menu\_csv(request.files.get(}\StringTok{"menu\_csv"}\NormalTok{))      }\CommentTok{\# validates every row, writes nothing}
+\NormalTok{    payload }\OperatorTok{=}\NormalTok{ signer.dumps(\{}\StringTok{"vendor\_id"}\NormalTok{: vendor\_id, }\StringTok{"user\_id"}\NormalTok{: user\_id, }\StringTok{"items"}\NormalTok{: items\})}
+\NormalTok{    ...}
+\NormalTok{batch }\OperatorTok{=}\NormalTok{ signer.loads(request.form.get(}\StringTok{"payload"}\NormalTok{, }\StringTok{""}\NormalTok{), max\_age}\OperatorTok{=}\DecValTok{900}\NormalTok{)   }\CommentTok{\# rejects edited or expired batches}
+\ControlFlowTok{if}\NormalTok{ batch[}\StringTok{"vendor\_id"}\NormalTok{] }\OperatorTok{!=}\NormalTok{ vendor\_id }\KeywordTok{or}\NormalTok{ batch[}\StringTok{"user\_id"}\NormalTok{] }\OperatorTok{!=}\NormalTok{ user\_id:}
+\NormalTok{    abort(}\DecValTok{403}\NormalTok{)}
+\ControlFlowTok{with}\NormalTok{ transaction() }\ImportTok{as}\NormalTok{ cursor:                                 }\CommentTok{\# one transaction: all rows or none}
+    \ControlFlowTok{for}\NormalTok{ item }\KeywordTok{in}\NormalTok{ batch[}\StringTok{"items"}\NormalTok{]:}
+\NormalTok{        insert\_menu\_item(cursor, vendor\_id, user\_id, item)}
+\end{Highlighting}
+\end{Shaded}
+
+
+
+
+
+\end{document}
